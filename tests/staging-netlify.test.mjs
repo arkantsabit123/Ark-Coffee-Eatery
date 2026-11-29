@@ -4,7 +4,8 @@ import test from 'node:test';
 import { netlifyStagingAllowsRequest, netlifyStagingTarget } from '../src/server/staging-netlify-target.mjs';
 import { stagingRuntime } from '../src/server/staging-runtime.mjs';
 
-const preview = 'https://deploy-preview-7--ark-coffee-eatery-staging.netlify.app';
+const preview = process.env.ARK_TEST_NETLIFY_PREVIEW_ORIGIN
+  ?? 'https://deploy-preview-7--ark-coffee-eatery-staging.netlify.app';
 const deploy = { NETLIFY: 'true', CONTEXT: 'deploy-preview', SITE_NAME: 'ark-coffee-eatery-staging', DEPLOY_PRIME_URL: preview };
 
 test('Netlify staging build accepts only the generated preview URL and keeps local builds loopback-only', () => {
@@ -19,6 +20,9 @@ test('Netlify staging build accepts only the generated preview URL and keeps loc
   }
   assert.throws(() => netlifyStagingTarget({ VERCEL: '1' }), /Vercel staging/);
   assert.equal(netlifyStagingAllowsRequest(preview, new URL(preview + '/admin/')), true);
+  assert.equal(netlifyStagingAllowsRequest(preview, new URL('http://localhost/admin/'), new Headers({ Host: new URL(preview).host })), true);
+  assert.equal(netlifyStagingAllowsRequest(preview, new URL('http://localhost/admin/'), new Headers({ 'X-Forwarded-Host': new URL(preview).host })), true);
+  assert.equal(netlifyStagingAllowsRequest(preview, new URL('http://localhost/admin/'), new Headers({ Host: 'another.netlify.app' })), false);
   assert.equal(netlifyStagingAllowsRequest(preview, new URL('https://ark-coffee-eatery-staging.netlify.app/admin/')), false);
   assert.equal(netlifyStagingAllowsRequest('local', new URL('http://127.0.0.1:4323')), true);
   assert.equal(netlifyStagingAllowsRequest('local', new URL(preview)), false);
@@ -96,7 +100,7 @@ test('the emitted local Netlify function handles checkout and rejects unauthenti
 
 test('the emitted preview function only answers its pinned hostname', { skip: !previewArtifact }, async () => {
   const { default: handler } = await import(artifact.href);
-  const run = (url) => handler(new Request(url), { ip: '127.0.0.1' });
+  const run = (url) => handler(new Request(url, { headers: { 'X-Forwarded-Host': new URL(url).host } }), { ip: '127.0.0.1' });
   const admin = await run(preview + '/admin/');
   assert.equal(admin.status, 200);
   assert.match(admin.headers.get('cache-control'), /no-store/);

@@ -17,8 +17,15 @@ export function isNetlifyPreviewOrigin(origin) {
   return previewPattern.test(origin ?? '');
 }
 
-export function netlifyStagingAllowsRequest(target, url) {
+function requestHost(headers) {
+  const forwarded = headers?.get?.('x-forwarded-host')?.split(',')[0]?.trim();
+  return (forwarded || headers?.get?.('host') || '').toLowerCase();
+}
+
+export function netlifyStagingAllowsRequest(target, url, headers) {
   if (target === null) return true;
   if (target === 'local') return url.protocol === 'http:' && url.hostname === '127.0.0.1';
-  return isNetlifyPreviewOrigin(target) && url.origin === target;
+  if (!isNetlifyPreviewOrigin(target)) return false;
+  const expected = new URL(target);
+  return url.origin === target || requestHost(headers) === expected.host;
 }
