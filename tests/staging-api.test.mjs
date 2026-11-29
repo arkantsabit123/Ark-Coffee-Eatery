@@ -23,8 +23,13 @@ function fixture() {
     },
     signOut: async () => { claims = undefined; return { error: null }; },
     mfa: {
-      listFactors: async () => ({ data: { totp: enrolled ? [{ id: userId }] : [] }, error: null }),
+      listFactors: async () => ({ data: { totp: enrolled ? [{ id: userId, status: 'verified' }] : [], all: [] }, error: null }),
       enroll: async () => ({ data: { id: userId, totp: { secret: 'SYNTHETIC' } }, error: null }),
+      unenroll: async ({ factorId }) => {
+        if (!enrolled || factorId !== userId) return { error: { status: 404 } };
+        enrolled = false;
+        return { error: null };
+      },
       challengeAndVerify: async ({ code: otp }) => {
         if (otp !== '123456') return { error: { status: 400 } };
         enrolled = true;
@@ -67,6 +72,11 @@ test('staging admin endpoints require staff membership and verified MFA', async 
   assert.equal(list.status, 200);
   assert.match(list.headers.get('cache-control'), /no-store/);
   assert.equal((await list.json()).orders[0].order_code, code);
+  assert.equal((await request('admin/mfa/unenroll', { method: 'POST' })).status, 200);
+  assert.equal((await request('admin/orders')).status, 401);
+  const relogin = await request('admin/login', { method: 'POST', body: { username: 'staff@example.test', password: 'synthetic' } });
+  assert.equal((await relogin.json()).mfaRequired, true);
+  assert.equal((await request('admin/mfa/factor').then((response) => response.json())).factorId, null);
   removeStaff();
   assert.equal((await request('admin/orders')).status, 403);
 });

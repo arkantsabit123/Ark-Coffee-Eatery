@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased — Netlify staging compatibility
+- Added an AAL2-protected **Replace authenticator** flow that unenrolls the current Supabase TOTP factor, signs the staff session out, and requires fresh enrollment. This provides recovery after a setup key is exposed without manipulating Supabase Auth tables directly.
 - Deployed the first private Netlify staging draft on 2026-11-29 without Git integration or a Production publish. Corrected the manual CLI flow to combine `--draft`, the pinned `deploy-preview-1` alias, and the `deploy-preview` environment context; the admin page now reaches the Supabase-backed runtime instead of returning 503.
 - Verified anonymous HTTP 401 responses for the draft root, admin route, and direct SSR function; the unpublished project domain remains 404. In the authenticated owner browser, `/admin/` rendered without the unavailable banner and `/api/admin/session` returned the expected pre-login 401.
 - Allowed Netlify's generated immutable draft URL format in the hostname guard while continuing to reject the project Production hostname and non-target hosts.

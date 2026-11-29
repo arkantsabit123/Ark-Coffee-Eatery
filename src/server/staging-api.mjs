@@ -97,6 +97,7 @@ export function createStagingApi({ store, storage, authForRequest, origin }) {
         if (parts.length === 3 && area === 'mfa') {
           if (method === 'GET' && code === 'factor') return reply(await auth.factor());
           if (method === 'POST' && code === 'enroll') return reply(await auth.enroll(), 201);
+          if (method === 'POST' && code === 'unenroll') return reply(await auth.unenroll());
           if (method === 'POST' && code === 'verify') {
             const { factorId, code: otp } = await jsonBody(request);
             return reply(await auth.verify(factorId, otp));

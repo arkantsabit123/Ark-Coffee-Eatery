@@ -63,6 +63,18 @@ export function createStagingAuth(client, store) {
       if (error) throw new LocalOrderError('Authenticator verification failed.', error.status === 429 ? 429 : 401);
       return this.requireStaff();
     },
+    async unenroll() {
+      await this.requireStaff();
+      const factors = await client.auth.mfa.listFactors();
+      if (factors.error) throw new LocalOrderError('Could not check your authenticator.', 503);
+      const factor = factors.data.totp.find(({ status }) => status === 'verified') ?? factors.data.totp[0];
+      if (!factor) throw new LocalOrderError('No authenticator is enrolled.', 404);
+      const { error } = await client.auth.mfa.unenroll({ factorId: factor.id });
+      if (error) throw new LocalOrderError('Could not remove your authenticator.', 409);
+      const signedOut = await client.auth.signOut({ scope: 'local' });
+      if (signedOut.error) throw new LocalOrderError('Authenticator removed. Sign out and sign in again.', 503);
+      return { status: 'authenticator_removed' };
+    },
     async logout() {
       const { error } = await client.auth.signOut({ scope: 'local' });
       if (error) throw new LocalOrderError('Could not sign out. Try again.', 503);

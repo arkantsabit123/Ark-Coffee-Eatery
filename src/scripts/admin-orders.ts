@@ -35,6 +35,7 @@ const setupSection = document.querySelector<HTMLElement>('[data-admin-setup]');
 const loginSection = document.querySelector<HTMLElement>('[data-admin-login]');
 const dashboardSection = document.querySelector<HTMLElement>('[data-admin-dashboard]');
 const mfaSection = document.querySelector<HTMLElement>('[data-admin-mfa]');
+const mfaReplace = document.querySelector<HTMLButtonElement>('[data-mfa-replace]');
 const mfaEnroll = document.querySelector<HTMLButtonElement>('[data-mfa-enroll]');
 const mfaSecret = document.querySelector<HTMLElement>('[data-mfa-secret]');
 const messageElement = document.querySelector<HTMLElement>('[data-admin-message]');
@@ -485,6 +486,20 @@ async function advanceSession(session: StaffSession): Promise<void> {
 }
 
 if (__ARK_STAGING__) {
+  mfaReplace?.addEventListener('click', async () => {
+    if (!window.confirm('Replace this authenticator? You will be signed out and must enroll a new setup key.')) return;
+    mfaReplace.disabled = true;
+    try {
+      await request('/api/admin/mfa/unenroll', { method: 'POST' });
+      window.clearInterval(ordersRefreshTimer);
+      showSection('login');
+      showMessage('Authenticator removed. Sign in again to enroll a new setup key.');
+    } catch (error) {
+      showMessage(error instanceof Error ? error.message : 'Could not replace your authenticator.', true);
+    } finally {
+      mfaReplace.disabled = false;
+    }
+  });
   mfaEnroll?.addEventListener('click', async () => {
     mfaEnroll.disabled = true;
     try {
