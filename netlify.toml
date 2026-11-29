@@ -1,0 +1,4 @@
+[build]
+command = "npm run build:staging:netlify"
+publish = ".local/netlify-staging-dist"
+
