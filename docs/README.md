@@ -1,6 +1,6 @@
 # Ark Coffee & Eatery — Documentation System v2.0
 
-**Status:** PRIVATE_STAGING_ACTIVE; **not production verified**. The Astro frontend, approved facts, menu, gallery assets, WhatsApp links, local reservation simulator, and local SQLite order/admin prototype are implemented. A private Netlify draft serves the Supabase-backed staging admin runtime; staff password login and TOTP reached the dashboard, but the exposed test factor must be replaced before Storage and order-lifecycle acceptance. **Date:** 2026-11-29. **Audience:** developers, designers, content owners, and AI coding agents.
+**Status:** PRIVATE_STAGING_E2E_ACTIVE; **not production verified**. The private Netlify draft now has hosted evidence for password/TOTP access, TOTP replacement, canonical order persistence, private proof Storage and the paid-order status lifecycle. Reservation availability, failure/retry paths, rollback and production controls remain open; the one synthetic order awaits approved cleanup. **Date:** 2026-11-29. **Audience:** developers, designers, content owners, and AI coding agents.
 
 ## Purpose and source
 This documentation package upgrades the six user-supplied v1 Markdown files, preserving their full legacy details and adding **normative v2 amendments**. The amendments are engineering recommendations and must not be confused with validated facts or running code.

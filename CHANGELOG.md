@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased — Netlify staging compatibility
+- Completed the first hosted synthetic order lifecycle on the private draft: one dine-in BCA order stored canonical pricing, uploaded a proof to the private bucket, and advanced through verified, accepted, preparing, ready and completed with all staff events attributed. No real customer or payment data was used.
+- Verified replacement of the previously exposed TOTP factor: Supabase contains one newly created verified factor, and the owner reached the protected dashboard with the replacement authenticator.
 - Added an AAL2-protected **Replace authenticator** flow that unenrolls the current Supabase TOTP factor, signs the staff session out, and requires fresh enrollment. This provides recovery after a setup key is exposed without manipulating Supabase Auth tables directly.
 - Deployed the first private Netlify staging draft on 2026-11-29 without Git integration or a Production publish. Corrected the manual CLI flow to combine `--draft`, the pinned `deploy-preview-1` alias, and the `deploy-preview` environment context; the admin page now reaches the Supabase-backed runtime instead of returning 503.
 - Verified anonymous HTTP 401 responses for the draft root, admin route, and direct SSR function; the unpublished project domain remains 404. In the authenticated owner browser, `/admin/` rendered without the unavailable banner and `/api/admin/session` returned the expected pre-login 401.
