@@ -1,5 +1,66 @@
 # Changelog
 
+## Unreleased — Netlify staging compatibility
+- Prepared a local Release Candidate: clean-installed the lockfile, centralized remaining business facts, exercised every conditional PostgreSQL and Netlify artifact scenario across local and simulated Preview runs, and kept deployment disabled.
+- Pinned `path-to-regexp` 6.3.0 through `overrides` to remove the audit's high-severity routing dependency finding. The latest Netlify adapter tree still reports 10 moderate build-tool findings with no compatible non-breaking audit fix; forced adapter downgrades were rejected.
+- Added an opt-in Netlify SSR build restricted to generated Deploy Preview hostnames. Verified locally against PostgreSQL and a separately simulated Preview artifact. No Netlify deployment was created.
+- Recorded owner approval to prepare private Netlify Free staging for one tester, subject to verifying account access and prerequisites.
+- Created the empty staging project on the verified Free team. No artifact was uploaded; dashboard privacy was later confirmed.
+- Recorded the dashboard screenshot confirming Private visibility for both Production and Deploy Previews. Hosted access tests remain pending.
+- Configured the Supabase staging URL and generated status-token secret for Netlify Deploy Previews only. No deployment was made.
+- Rotated the restricted Supabase staging login credential and verified the real application role through the session pooler with the trusted CA and full TLS hostname validation.
+- Configured and metadata-verified all six Netlify Deploy Preview variables. Database credentials, the CA, status-token secret, and Supabase server key are stored as secrets; no deployment was made.
+- Prepared a local Windows password form for the restricted Supabase staging login with certificate verification and a follow-up check of the application login.
+
+## Unreleased — Rp0 local staging retest
+- Fixed concurrent checkout replay when PostgreSQL reports a conflict on the status-token hash. Added PostgreSQL route coverage for reservation, proof privacy, MFA gating and cancelled order editing.
+- Recorded the Rp0 hosting comparison and kept hosted staging gated on an approved compatible destination.
+
+## Unreleased — Documentation cleanup
+- Removed the three standalone v1 guide duplicates and pointed the verification checklist to the active v2 guides.
+
+## Unreleased — Staging checkout and staff authentication
+- Recorded the owner-supplied results of two successful Supabase staging migrations, the verified private schema and bucket, and the local-to-hosted migration version mapping.
+- Recorded one active staging staff membership and the configured Vercel Preview protection. Hosted login, MFA and deployment checks remain open.
+- Added the opt-in Astro/Vercel staging build and same-origin API for PostgreSQL checkout, private customer status and proof review, and staff order management.
+- Added named-staff authorization, Supabase Auth login with TOTP verification, and a restricted database role. The GitHub Pages build remains static.
+- Verified the local staging API, PostgreSQL transactions and browser login flow with synthetic data and a mock Auth provider. No hosted changes were made during implementation.
+
+## Unreleased — Online staging preparation
+- Recorded the owner's commercial staging scope and blocked deployment on the current Vercel Hobby workspace. Listed the six Preview variables in the staging deployment guide.
+- Documented hosting, storage, staff access, and hosted staging acceptance checks in ADR-012 and the test plan.
+- Recorded owner approval for private staging and added the initial Supabase migration. The schema smoke test passed on disposable PostgreSQL 18.1; provider connections and hosted execution are still pending.
+
+## Unreleased — Payment backlog
+- Deferred QRIS until internal and merchant/provider verification is complete. Evaluate GoPay Merchant first and direct BCA later; no payment integration was activated.
+
+## Unreleased — Local admin order editing and cancellation
+- Added staff-only editing and cancellation for unpaid demo orders, including legacy orders awaiting verification without proof. Cancelled orders remain editable from a dedicated view.
+- Recalculate totals using canonical menu prices. Preserve the private customer link, keep cancelled orders cancelled, and send active edited reservations back to availability review.
+- Block stale edits, mutations while proof is pending, and edits or cancellation after payment verification. Record the staff action in the existing order events.
+
+## Unreleased — Local reservation checkout verification
+- Verified the customer and staff browser flow for availability review, private transfer proof upload and resubmission, demo receipt, and order completion using synthetic data.
+- Re-tested three browser checkout journeys through completion: dine-in with cash, takeaway with GoPay, and reservation with BCA.
+- Re-ran type checking, the static build, and all 26 automated tests. No deployment or production integration was exercised.
+
+## Unreleased — Local order API and admin dashboard
+- Connected the development-only cart to a loopback Node API backed by SQLite; server validates canonical menu pricing and assigns unique order codes.
+- Added local admin setup/login, order dashboard with periodic refresh, payment-method changes, customer payment notice, and staff-controlled demo paid status.
+- Customer receipt is rendered from the saved API order only after the local admin changes its status to paid; no actual funds, messages, or reservation availability are verified.
+- Updated privacy and architecture docs to explain that local order data persists in `.local/orders.sqlite` until removed. Use synthetic data only; no deployment.
+
+## Unreleased — Browser cart and reservation preview
+- Added a right-side cart drawer with 14 menu item add controls, quantities, per-item notes, subtotal, and localStorage persistence.
+- Reorganized checkout into customer name and phone, fulfillment choice, and conditional reservation fields.
+- Added dine-in, takeaway, and reservation flows with reservation name, date, time, party size, and Rp 250,000 minimum validation.
+- Added BCA, GoPay, and cash options and a customer receipt preview containing order, customer, item, time, fulfillment, and payment details.
+- Added an explicit demo payment-status step; no actual transfer is received and no WhatsApp/email is sent.
+- Accepted international phone numbers with +country-code formatting.
+- Gated cart and payment UI to local development so account details and simulated payment controls are omitted from static production builds.
+- Kept cart contents browser-local. The current order preview stores submitted order details in a local SQLite database; it does not process any payment or confirm a real reservation.
+- Added static acceptance coverage and updated privacy copy for the cart prototype.
+
 ## Unreleased — Customer package tracking
 - Added Python progress checklists for Basic, Standard, and Full Production package scopes.
 - Added a customer-facing package overview with indicative price ranges, current implementation status, and unresolved scope approvals.

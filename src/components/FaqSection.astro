@@ -2,15 +2,16 @@
 import SectionHeading from './SectionHeading.astro';
 import { formatMenuPrice } from '../data/menu';
 import { reservationPolicy } from '../data/reservation';
+import { site } from '../data/site';
 
 const questions = [
   {
     question: 'Where is Ark Coffee & Eatery?',
-    answer: 'Jl. Boulevard Palem Raya No. 38, Lippo Karawaci 1200, Curug, Neglasari, Kelapa Dua, Klp. Dua, Kecamatan Kelapa Dua, Kabupaten Tangerang, Banten 15810.',
+    answer: `${site.address}.`,
   },
   {
     question: 'When are you open?',
-    answer: 'We are open every day from 07:00 to 22:00.',
+    answer: `We are open ${site.openingHours.toLowerCase()}.`,
   },
   {
     question: 'What can I order?',
@@ -22,7 +23,7 @@ const questions = [
   },
   {
     question: 'How can I contact the café?',
-    answer: 'Message us on WhatsApp or follow @arkantsabiit on Instagram.',
+    answer: `Message us on WhatsApp or follow @${site.instagramHandle} on Instagram.`,
   },
 ];
 ---

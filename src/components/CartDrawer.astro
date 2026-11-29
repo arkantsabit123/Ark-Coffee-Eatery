@@ -1,0 +1,216 @@
+---
+import { reservationPolicy } from '../data/reservation';
+import { formatMenuPrice } from '../data/menu';
+---
+
+<dialog
+  id="cart-dialog"
+  class="cart-drawer fixed inset-y-0 left-auto right-0 m-0 h-full max-h-none w-full max-w-md border-l border-ark-brown/10 bg-ark-cream p-0 text-ark-ink"
+  aria-labelledby="cart-title"
+>
+  <div class="flex h-full flex-col">
+    <header class="flex items-center justify-between border-b border-ark-brown/10 px-5 py-4">
+      <div>
+        <p class="eyebrow">Local demo</p>
+        <h2 id="cart-title" class="display-heading mt-1 text-2xl text-ark-brown">Your cart</h2>
+      </div>
+      <button
+        type="button"
+        class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-ark-brown/20 text-xl"
+        data-close-cart
+        aria-label="Close cart"
+      >×</button>
+    </header>
+
+    <div class="flex-1 overflow-y-auto px-5 py-5">
+      <form data-reservation-demo-form novalidate>
+        <fieldset>
+          <legend class="text-sm font-semibold text-ark-brown">Customer details</legend>
+          <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <label class="grid gap-2 text-sm font-semibold text-ark-brown">
+              Name
+              <input
+                name="name"
+                type="text"
+                required
+                maxlength="80"
+                autocomplete="name"
+                class="min-h-11 rounded-lg border border-ark-brown/20 bg-white px-3 font-normal"
+                placeholder="Customer name"
+              />
+            </label>
+            <label class="grid gap-2 text-sm font-semibold text-ark-brown">
+              Phone number
+              <input
+                name="phone"
+                type="tel"
+                required
+                maxlength="20"
+                autocomplete="tel"
+                class="min-h-11 rounded-lg border border-ark-brown/20 bg-white px-3 font-normal"
+                placeholder="628000000000"
+              />
+            </label>
+          </div>
+        </fieldset>
+
+        <section class="mt-6" aria-labelledby="cart-items-title">
+          <div class="flex items-end justify-between gap-3">
+            <div>
+              <p class="eyebrow">Your order</p>
+              <h3 id="cart-items-title" class="mt-1 text-base font-semibold text-ark-brown">Menu items</h3>
+            </div>
+            <span class="text-sm text-stone-600" data-cart-item-count>0 items</span>
+          </div>
+          <div data-cart-empty class="mt-3 rounded-xl border border-ark-brown/10 bg-white/70 p-5 text-sm leading-6 text-stone-600">
+            Your cart is empty. Add a menu item to begin.
+          </div>
+          <div data-cart-items class="mt-3 space-y-3"></div>
+        </section>
+
+        <div class="mt-5 border-t border-ark-brown/10 pt-5">
+          <div class="flex items-center justify-between font-semibold text-ark-brown">
+            <span>Subtotal</span>
+            <span data-cart-subtotal>{formatMenuPrice(0)}</span>
+          </div>
+        </div>
+
+        <fieldset class="mt-6">
+          <legend class="text-sm font-semibold text-ark-brown">How would you like to order?</legend>
+          <div class="mt-3 grid grid-cols-3 gap-2">
+            <label class="cursor-pointer">
+              <input class="peer sr-only" type="radio" name="fulfillment" value="dine-in" checked />
+              <span class="flex min-h-20 items-center justify-center rounded-xl border border-ark-brown/15 bg-white px-2 text-center text-sm font-semibold text-ark-brown peer-checked:border-ark-brown peer-checked:bg-ark-cream-dark">
+                Dine in
+              </span>
+            </label>
+            <label class="cursor-pointer">
+              <input class="peer sr-only" type="radio" name="fulfillment" value="takeaway" />
+              <span class="flex min-h-20 items-center justify-center rounded-xl border border-ark-brown/15 bg-white px-2 text-center text-sm font-semibold text-ark-brown peer-checked:border-ark-brown peer-checked:bg-ark-cream-dark">
+                Takeaway
+              </span>
+            </label>
+            <label class="cursor-pointer">
+              <input class="peer sr-only" type="radio" name="fulfillment" value="reservation" />
+              <span class="flex min-h-20 items-center justify-center rounded-xl border border-ark-brown/15 bg-white px-2 text-center text-sm font-semibold text-ark-brown peer-checked:border-ark-brown peer-checked:bg-ark-cream-dark">
+                Reservation
+              </span>
+            </label>
+          </div>
+        </fieldset>
+
+        <section data-reservation-section class="mt-5 hidden rounded-xl border border-ark-brown/10 bg-white/70 p-4">
+          <h3 class="text-sm font-semibold text-ark-brown">Reservation details</h3>
+          <div class="mt-3 grid grid-cols-2 gap-3">
+            <label class="col-span-2 grid gap-2 text-sm font-semibold text-ark-brown">
+              Reservation name
+              <input
+                name="reservationName"
+                type="text"
+                maxlength="80"
+                class="min-h-11 rounded-lg border border-ark-brown/20 bg-white px-3 font-normal"
+                placeholder="Name on reservation"
+              />
+            </label>
+            <label class="grid gap-2 text-sm font-semibold text-ark-brown">
+              Date
+              <input
+                name="reservationDate"
+                type="date"
+                class="min-h-11 rounded-lg border border-ark-brown/20 bg-white px-3 font-normal"
+                data-reservation-date
+              />
+            </label>
+            <label class="grid gap-2 text-sm font-semibold text-ark-brown">
+              Time
+              <select name="reservationTime" class="min-h-11 rounded-lg border border-ark-brown/20 bg-white px-3 font-normal">
+                <option value="10:00">10:00</option>
+                <option value="12:00">12:00</option>
+                <option value="14:00">14:00</option>
+                <option value="16:00">16:00</option>
+                <option value="18:00">18:00</option>
+                <option value="20:00">20:00</option>
+              </select>
+            </label>
+            <label class="col-span-2 grid gap-2 text-sm font-semibold text-ark-brown">
+              Number of people
+              <input
+                name="partySize"
+                type="number"
+                min="1"
+                max="12"
+                value="2"
+                class="min-h-11 rounded-lg border border-ark-brown/20 bg-white px-3 font-normal"
+              />
+            </label>
+          </div>
+          <p class="mt-3 text-xs leading-5 text-stone-600">
+            Reservation minimum: {formatMenuPrice(reservationPolicy.minimumOrderTotal)}.
+          </p>
+        </section>
+
+        <p class="mt-4 text-sm leading-6 text-stone-600" data-cart-validation aria-live="polite">
+          Add at least {formatMenuPrice(reservationPolicy.minimumOrderTotal)} of menu items to complete a reservation.
+          This is a local demo. No real booking or payment will be made.
+        </p>
+        <button
+          type="submit"
+          class="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-ark-brown px-5 py-3 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+          data-create-reservation
+          disabled
+        >
+          Continue to payment
+        </button>
+      </form>
+
+      <section data-order-created-step class="hidden" aria-labelledby="order-created-title">
+        <p class="eyebrow">Local order</p>
+        <h3 id="order-created-title" class="display-heading mt-1 text-2xl text-ark-brown">Your order is saved</h3>
+        <div class="mt-4 rounded-xl border border-ark-amber/30 bg-ark-amber-light/60 p-4 text-sm leading-6 text-stone-700">
+          Local demo only. Do not send money or use real customer details. Payment, availability, and order acceptance are not real.
+        </div>
+        <div class="mt-4 rounded-xl border border-ark-brown/10 bg-white/70 p-4">
+          <p class="text-xs font-semibold uppercase tracking-wide text-stone-600">Order code</p>
+          <p class="mt-1 font-mono text-lg font-bold text-ark-brown" data-order-code>—</p>
+          <p class="mt-1 text-xs leading-5 text-stone-600">This code uniquely identifies the local demo order.</p>
+        </div>
+        <div class="mt-4 rounded-xl border border-ark-brown/10 bg-white/70 p-4">
+          <h4 class="text-sm font-semibold text-ark-brown">Private order status link</h4>
+          <p class="mt-2 text-sm leading-6 text-stone-600">Save this link to return to payment, see staff updates, and open the demo receipt.</p>
+          <a
+            class="mt-3 block break-all text-sm font-semibold text-ark-brown underline"
+            data-order-status-link
+            data-order-status-base={`${import.meta.env.BASE_URL}order-status/`}
+            href="#"
+          >Open order status</a>
+          <button
+            type="button"
+            class="mt-3 inline-flex min-h-11 items-center justify-center rounded-full border border-ark-brown/20 bg-white px-5 py-2 text-sm font-semibold text-ark-brown"
+            data-copy-order-status
+          >Copy private link</button>
+          <p class="mt-2 text-xs text-stone-600" data-order-link-message aria-live="polite"></p>
+        </div>
+        <div class="mt-5 rounded-xl border border-ark-brown/10 bg-white/70 p-4">
+          <h4 class="text-sm font-semibold text-ark-brown">Order summary</h4>
+          <div data-checkout-summary class="mt-3 space-y-3 text-sm text-stone-700"></div>
+          <div class="mt-4 flex justify-between border-t border-ark-brown/10 pt-4 font-semibold text-ark-brown">
+            <span>Total</span>
+            <span data-checkout-total>{formatMenuPrice(0)}</span>
+          </div>
+        </div>
+        <button
+          type="button"
+          class="mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-ark-brown px-5 py-3 font-semibold text-white"
+          data-new-order
+        >
+          Start a new order
+        </button>
+      </section>
+
+    </div>
+  </div>
+</dialog>
+
+<script>
+  if (__ARK_STAGING__ || import.meta.env.DEV) void import('../scripts/cart');
+</script>

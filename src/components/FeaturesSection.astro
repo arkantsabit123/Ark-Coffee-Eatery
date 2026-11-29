@@ -1,11 +1,12 @@
 ---
 import SectionHeading from './SectionHeading.astro';
+import { site } from '../data/site';
 
 const cards = [
   { number: '01', title: 'Coffee', description: 'Espresso-based drinks and Kopi Susu Gula Aren.' },
   { number: '02', title: 'Comfort food', description: 'Main courses and freshly baked pastries.' },
   { number: '03', title: 'Café atmosphere', description: 'A warm setting for coffee, food, and conversation.' },
-  { number: '04', title: 'Plan a visit', description: 'Open every day from 07:00 to 22:00.' },
+  { number: '04', title: 'Plan a visit', description: `Open ${site.openingHours.toLowerCase()}.` },
 ];
 ---
 

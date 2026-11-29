@@ -1,18 +1,28 @@
 import { reservationPolicy } from './reservation';
 
+const addressLines = [
+  'Jl. Boulevard Palem Raya No. 38',
+  'Lippo Karawaci 1200',
+  'Curug, Neglasari, Kelapa Dua',
+  'Klp. Dua, Kecamatan Kelapa Dua',
+  'Kabupaten Tangerang, Banten 15810',
+] as const;
+const openingTime = '07:00';
+const closingTime = '22:00';
+
 export const site = {
   name: 'Ark Coffee & Eatery',
   language: 'en',
   contentStatus: 'APPROVED',
-  address: 'Jl. Boulevard Palem Raya No. 38, Lippo Karawaci 1200, Curug, Neglasari, Kelapa Dua, Klp. Dua, Kecamatan Kelapa Dua, Kabupaten Tangerang, Banten 15810',
-  addressLines: [
-    'Jl. Boulevard Palem Raya No. 38',
-    'Lippo Karawaci 1200',
-    'Curug, Neglasari, Kelapa Dua',
-    'Klp. Dua, Kecamatan Kelapa Dua',
-    'Kabupaten Tangerang, Banten 15810',
-  ],
-  openingHours: 'Every day, 07:00–22:00',
+  address: addressLines.join(', '),
+  addressLines,
+  addressLocality: 'Kabupaten Tangerang',
+  addressRegion: 'Banten',
+  postalCode: '15810',
+  addressCountry: 'ID',
+  openingTime,
+  closingTime,
+  openingHours: `Every day, ${openingTime}–${closingTime}`,
   bookingCutoff: reservationPolicy.latestBookingStart,
   whatsappNumber: '6281295709620',
   instagramHandle: 'arkantsabiit',

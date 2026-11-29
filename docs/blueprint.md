@@ -1348,6 +1348,14 @@ curl -X POST "$PUBLIC_APPS_SCRIPT_URL" \
 | ARK-F08 | Failed submission never shows a success claim | Network-failure test | P0 |
 | ARK-F09 | Address, hours, map, and contact data are owner approved | Content sign-off | P0 |
 | ARK-F10 | Analytics events use documented schema without PII | DebugView/network inspection | P1 |
+| ARK-F11 | Local checkout creates a validated SQLite order with a unique server-generated order code | API integration tests; same code in admin and checkout | P0 |
+| ARK-F12 | Local admin setup/login lists saved orders and supports staff-controlled demo status changes | Authenticated API tests and two-tab browser flow | P0 |
+| ARK-F13 | Customer can reopen a private status link; receipt appears only after staff verifies payment | Token-authenticated status API and receipt-content test | P0 |
+| ARK-F14 | Local transfer proof accepts only bounded JPEG/PNG/PDF content and is never publicly served | Upload validation, private-file, and admin-authorization tests | P0 |
+| ARK-F15 | Customer status link survives closing checkout and exposes no order data without its bearer token | Two-page/session browser test and invalid-token API tests | P0 |
+| ARK-F16 | A reservation must pass staff availability review before payment is enabled | Reservation status-transition and UI tests | P0 |
+| ARK-F17 | Payment verification does not auto-accept an order; staff advances accepted → preparing → ready → completed | Invalid/valid transition tests and admin/customer status check | P0 |
+| ARK-F18 | Local admins can edit or cancel eligible unpaid orders. Edits revalidate canonical details and costs, preserve the private link and cancelled state, and prevent stale or post-verification changes. | Authenticated API and isolated browser tests | P0 |
 | ARK-N01 | Keyboard, focus, contrast, and reduced-motion behavior work | Accessibility audit | P0 |
 | ARK-N02 | SEO metadata and structured data reflect approved facts | HTML and rich-results inspection | P1 |
 | ARK-N03 | Build, lint/type checks, and smoke tests pass | CI artifacts | P0 |
@@ -1379,3 +1387,10 @@ curl -X POST "$PUBLIC_APPS_SCRIPT_URL" \
 
 ### Explicit exclusions
 No production payment processing, live inventory guarantee, loyalty program, multi-language toggle, or automated refund in v2 unless separately approved. The local-only simulator is not a live reservation system. Current owner-approved manual terms require a full pre-order payment of at least Rp 250,000 per reservation including tax; staff confirm after manually checking payment and availability.
+
+### Local order preview amendment
+- The checkout/admin work is a separate development-only preview selected by the owner: Node API + SQLite. It is not the `/api/reservations` production endpoint, does not verify actual payments, and has no live inventory or availability source.
+- Dine-in/takeaway orders enter payment review; reservations wait for staff to mark a requested slot available before payment. After payment verification, staff must explicitly accept the order and advance its preparation status.
+- Customers upload synthetic transfer-proof files (JPEG, PNG, or PDF, maximum 5 MB) through the local status page. Files are stored outside `public/` under `.local/payment-proofs` and are downloadable only from an authenticated local-admin route.
+- Customer status links contain a bearer token in the URL fragment; the token is hashed in SQLite. Keep links private. A receipt is shown after staff marks local payment verified. Cash is confirmed by staff in the demo; no money or message is handled.
+- Use synthetic customer data and fake proof files only. Orders and proofs persist under `.local/` until manually removed; this does not set a production retention policy.

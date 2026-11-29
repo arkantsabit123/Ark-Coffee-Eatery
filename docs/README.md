@@ -1,9 +1,11 @@
 # Ark Coffee & Eatery — Documentation System v2.0
 
-**Status:** IMPLEMENTATION_READY for local/static preview; **not production verified**. The Astro frontend, approved facts, menu, gallery assets, WhatsApp links, and verification evidence have been implemented. **Date:** 2026-11-18. **Audience:** developers, designers, content owners, and AI coding agents.
+**Status:** IMPLEMENTATION_READY for local/static preview; **not production verified**. The Astro frontend, approved facts, menu, gallery assets, WhatsApp links, local reservation simulator, and local SQLite order/admin prototype are implemented. Private Netlify/Supabase staging credentials are prepared, but no staging artifact is deployed. **Date:** 2026-11-29. **Audience:** developers, designers, content owners, and AI coding agents.
 
 ## Purpose and source
 This documentation package upgrades the six user-supplied v1 Markdown files, preserving their full legacy details and adding **normative v2 amendments**. The amendments are engineering recommendations and must not be confused with validated facts or running code.
+
+The standalone v1 copies of the deployment, design, and content guides are available in Git history. Use the active v2 guides in the read order below.
 
 ## Read order
 1. `README.md` (this file)
@@ -28,7 +30,7 @@ This documentation package upgrades the six user-supplied v1 Markdown files, pre
 - All owner details in v1 are unverified until approved. A real working phone, domain and map pin are launch blockers.
 - Prefer browser -> same-origin serverless API -> validated backend -> Sheets. No direct JSON browser-to-Apps-Script assumption.
 - Reservation requests require a pre-order of at least Rp 250,000 per reservation and full payment. Staff manually verify payment proof and availability; cancellations/no-shows follow the owner-approved forfeiture policy, while café-side failures receive a full refund.
-- The production GitHub Pages site remains static and does not store reservations or process payments. A development-only in-memory API exists for synthetic local tests; it is not production-ready.
+- The production GitHub Pages site remains static and does not store orders or process payments. Development-only reservation and order APIs are bound to loopback; the reservation simulator uses memory, while the order demo stores SQLite data and private proof files under ignored `.local/`. Use synthetic orders and fake proof files only; neither API is production-ready.
 - Record all deviations in `architecture-decisions.md`.
 - Tests and evidence are required before using the label `PRODUCTION_VERIFIED`.
 
@@ -42,11 +44,12 @@ Requirement IDs traced to implementation, code check/build/test pass, real brows
 | FACT-02 | Website domain, Instagram, email, and privacy contact | Business owner | PARTIAL — GitHub Pages URL live; Instagram and email approved; custom domain optional |
 | FACT-03 | Menu names/prices/ingredients and authentic image rights | Business owner | APPROVED — owner confirmed current JPG photo assets are theirs and approved their use on 2026-11-18; keep this record |
 | FACT-04 | Testimonials, rating and customer-count proof | Business owner | OMITTED — no proof supplied |
-| TECH-01 | Hosting and reservation handling | Technical owner | GitHub Pages remains static; local-only API prototype uses memory and synthetic data. Production host, persistent database, authenticated admin access, and payment API remain undecided/inactive |
+| TECH-01 | Hosting and reservation handling | Technical owner | GitHub Pages remains static. Netlify/Supabase private staging credentials are prepared and TLS-verified, but no staging artifact is deployed. Production host, database, admin access, and payment API remain undecided/inactive |
+| TECH-03 | QRIS for online orders | Business + technical owner | DEFERRED by owner on 2026-11-28 pending internal and merchant/provider verification. Evaluate GoPay Merchant first and direct BCA later. Confirm payout account, online API eligibility, fees, and settlement terms before integration. This is outside the current local demo scope. |
 | TECH-02 | Astro/Tailwind/Node version and support review | Project request / technical owner | ACCEPTED for local implementation in ADR-005; revalidate before release |
 | OPS-01 | Data retention, deletion, abuse monitoring and alert owner | Business + technical owner | PARTIAL — 12-month retention and privacy contact approved; formal deletion workflow and staff assignment remain pending |
 
 ## Deliverables
-The repository includes the specifications and a deployed Astro/Tailwind static site. An offline reservation prototype can be run locally but has no durable storage, authentication, payment gateway, or real customer data. Production backend and payment work remain pending.
+The repository includes the specifications and a deployed Astro/Tailwind static site. The reservation simulator is volatile and unauthenticated. The separate local order prototype has an admin login, persistent SQLite data, private local proof files, a customer status link, and manual demo order statuses, but is development-only; use synthetic data and fake proof files. Neither prototype has a real payment gateway, notification delivery, or production hosting. Production backend and payment work remain pending.
 
 The customer package document and runnable Python checklists track the proposed Basic, Standard, and Full Production scopes. Package inclusions that have not been agreed are explicitly marked as proposals or requiring agreement.

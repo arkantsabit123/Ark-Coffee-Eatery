@@ -1,0 +1,176 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
+---
+
+<BaseLayout title={`Local order admin | ${site.name}`} description="Local-only order management preview." robots="noindex, nofollow">
+  {(__ARK_STAGING__ || import.meta.env.DEV) ? (
+    <main class="page-shell min-h-screen py-12 md:py-16">
+      <div class="mx-auto max-w-4xl">
+        <p class="eyebrow">{__ARK_STAGING__ ? 'Private staging' : 'Development only'}</p>
+        <h1 class="display-heading mt-3 text-4xl text-ark-brown">Order administration</h1>
+        <p class="mt-4 max-w-2xl leading-7 text-stone-600">
+          Local demo orders only. Review reservation availability first, review uploaded proof, then explicitly accept and advance paid orders.
+          Proof files are private. Do not send money or use this dashboard for real transactions.
+        </p>
+
+        <p
+          class="mt-6 hidden rounded-xl border border-ark-amber/30 bg-ark-amber-light/60 p-4 text-sm leading-6 text-stone-700"
+          data-admin-message
+          role="status"
+          aria-live="polite"
+        ></p>
+
+        {!__ARK_STAGING__ && <section data-admin-setup class="mt-8 hidden rounded-2xl border border-ark-brown/10 bg-white/80 p-6 md:p-8">
+          <h2 class="text-xl font-semibold text-ark-brown">Create your local admin login</h2>
+          <p class="mt-2 text-sm leading-6 text-stone-600">
+            This first account is stored as a password hash in the local SQLite database. Use demo credentials only.
+          </p>
+          <form data-admin-setup-form class="mt-5 grid gap-4">
+            <label class="grid gap-2 text-sm font-semibold text-ark-brown">
+              Username
+              <input
+                name="username"
+                required
+                minlength="3"
+                maxlength="32"
+                autocomplete="username"
+                class="min-h-12 rounded-lg border border-ark-brown/20 bg-white px-4 font-normal"
+              />
+            </label>
+            <label class="grid gap-2 text-sm font-semibold text-ark-brown">
+              Password (at least 12 characters)
+              <input
+                name="password"
+                type="password"
+                required
+                minlength="12"
+                maxlength="128"
+                autocomplete="new-password"
+                class="min-h-12 rounded-lg border border-ark-brown/20 bg-white px-4 font-normal"
+              />
+            </label>
+            <button type="submit" class="inline-flex min-h-12 items-center justify-center rounded-full bg-ark-brown px-6 py-3 font-semibold text-white">
+              Create local admin
+            </button>
+          </form>
+        </section>}
+
+        <section data-admin-login class="mt-8 hidden rounded-2xl border border-ark-brown/10 bg-white/80 p-6 md:p-8">
+          <h2 class="text-xl font-semibold text-ark-brown">Admin login</h2>
+          <form data-admin-login-form class="mt-5 grid gap-4">
+            <label class="grid gap-2 text-sm font-semibold text-ark-brown">
+              {__ARK_STAGING__ ? 'Staff email' : 'Username'}
+              <input
+                name="username"
+                type={__ARK_STAGING__ ? 'email' : 'text'}
+                required
+                autocomplete="username"
+                class="min-h-12 rounded-lg border border-ark-brown/20 bg-white px-4 font-normal"
+              />
+            </label>
+            <label class="grid gap-2 text-sm font-semibold text-ark-brown">
+              Password
+              <input
+                name="password"
+                type="password"
+                required
+                autocomplete="current-password"
+                class="min-h-12 rounded-lg border border-ark-brown/20 bg-white px-4 font-normal"
+              />
+            </label>
+            <button type="submit" class="inline-flex min-h-12 items-center justify-center rounded-full bg-ark-brown px-6 py-3 font-semibold text-white">
+              Sign in
+            </button>
+          </form>
+        </section>
+        {__ARK_STAGING__ && <section data-admin-mfa class="mt-8 hidden rounded-2xl border border-ark-brown/10 bg-white/80 p-6 md:p-8">
+          <h2 class="text-xl font-semibold text-ark-brown">Two-factor verification</h2>
+          <p class="mt-2 text-sm">Enter the current code from your authenticator app.</p>
+          <button type="button" data-mfa-enroll class="mt-3 hidden min-h-11 underline">Set up an authenticator</button>
+          <p data-mfa-secret class="mt-2 break-all text-sm" aria-live="polite"></p>
+          <form data-admin-mfa-form class="mt-4 flex flex-wrap items-end gap-4">
+            <label class="grid gap-1 text-sm font-semibold">Six-digit code
+              <input name="code" required inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}"
+                class="min-h-11 rounded-lg border border-ark-brown/20 bg-white px-3" />
+            </label>
+            <button type="submit" class="min-h-11 rounded-full bg-ark-brown px-5 text-white">Verify code</button>
+            <button type="button" data-admin-logout class="min-h-11 underline">Sign out</button>
+          </form>
+        </section>}
+
+        <section data-admin-dashboard class="mt-8 hidden">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="text-2xl font-semibold text-ark-brown">Orders</h2>
+              <p class="mt-1 text-sm text-stone-600" data-admin-identity></p>
+            </div>
+            <div class="flex gap-2">
+              <button
+                type="button"
+                data-refresh-orders
+                class="inline-flex min-h-11 items-center justify-center rounded-full border border-ark-brown/20 bg-white px-5 py-2 text-sm font-semibold text-ark-brown"
+              >Refresh</button>
+              <button
+                type="button"
+                data-admin-logout
+                class="inline-flex min-h-11 items-center justify-center rounded-full border border-ark-brown/20 bg-white px-5 py-2 text-sm font-semibold text-ark-brown"
+              >Sign out</button>
+            </div>
+          </div>
+          <label class="mt-4 inline-flex items-center gap-2 text-sm font-semibold">
+            Show orders
+            <select data-order-filter class="min-h-11 rounded-lg border border-ark-brown/20 bg-white px-3">
+              <option value="active">Active</option>
+              <option value="cancelled">Cancelled</option>
+              <option value="all">All orders</option>
+            </select>
+          </label>
+          <div data-admin-orders class="mt-5 grid gap-4"></div>
+          <p data-admin-empty class="mt-5 hidden rounded-xl border border-ark-brown/10 bg-white/70 p-5 text-sm text-stone-600">
+            No local orders in this view.
+          </p>
+          <dialog data-edit-order-dialog aria-labelledby="edit-order-title" class="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-2xl bg-ark-cream p-5 text-ark-ink backdrop:bg-black/40 md:p-8">
+            <h2 id="edit-order-title" class="text-xl font-semibold">Edit order</h2>
+            <form data-edit-order-form class="mt-4 grid gap-4 [&_input]:min-h-11 [&_input]:rounded-lg [&_input]:border [&_input]:border-ark-brown/20 [&_input]:bg-white [&_input]:px-3 [&_select]:min-h-11 [&_select]:rounded-lg [&_select]:border [&_select]:border-ark-brown/20 [&_select]:bg-white [&_select]:px-3">
+              <p data-edit-order-description class="text-sm"></p>
+              <div class="grid gap-3 sm:grid-cols-2">
+                <label class="grid gap-1">Customer name<input name="name" required minlength="2" maxlength="80" /></label>
+                <label class="grid gap-1">Phone number<input name="phone" type="tel" required maxlength="20" /></label>
+                <label class="grid gap-1">Order type<select name="fulfillment"><option value="dine-in">Dine in</option><option value="takeaway">Takeaway</option><option value="reservation">Reservation</option></select></label>
+                <label class="grid gap-1">Payment method<select name="paymentMethod"><option value="bca">BCA transfer</option><option value="gopay">GoPay</option><option value="cash">Cash</option></select></label>
+              </div>
+              <fieldset data-edit-reservation class="grid gap-3 sm:grid-cols-2">
+                <legend class="mb-2 font-semibold">Reservation details</legend>
+                <label class="grid gap-1">Reservation name<input name="reservationName" required minlength="2" maxlength="80" /></label>
+                <label class="grid gap-1">Date<input name="reservationDate" type="date" required /></label>
+                <label class="grid gap-1">Time<input name="reservationTime" type="time" required /></label>
+                <label class="grid gap-1">Party size<input name="partySize" type="number" min="1" required /></label>
+              </fieldset>
+              <fieldset class="grid gap-3">
+                <legend class="mb-2 font-semibold">Menu items</legend>
+                <div data-edit-order-items class="grid gap-3"></div>
+                <button type="button" data-edit-add-item class="min-h-11 justify-self-start rounded-full border border-ark-brown/20 px-4">Add item</button>
+              </fieldset>
+              <p data-edit-total class="font-semibold" aria-live="polite"></p>
+              <p data-edit-order-error class="text-sm text-red-800" role="alert"></p>
+              <div class="flex flex-wrap gap-2">
+                <button type="submit" class="min-h-11 rounded-full bg-ark-brown px-5 text-white disabled:opacity-50">Save changes</button>
+                <button type="button" data-edit-close class="min-h-11 rounded-full border border-ark-brown/20 px-5">Close editor</button>
+              </div>
+            </form>
+          </dialog>
+        </section>
+      </div>
+    </main>
+  ) : (
+    <main class="page-shell min-h-screen py-16">
+      <h1 class="display-heading text-3xl text-ark-brown">Not found</h1>
+      <p class="mt-3 text-stone-600">The local order admin is not available in the static site.</p>
+    </main>
+  )}
+
+</BaseLayout>
+<script>
+  if (__ARK_STAGING__ || import.meta.env.DEV) void import('../scripts/admin-orders');
+</script>

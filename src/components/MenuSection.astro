@@ -39,6 +39,16 @@ import SectionHeading from './SectionHeading.astro';
                       <p class="shrink-0 text-sm font-semibold text-ark-brown">{formatMenuPrice(item.price)}</p>
                     </div>
                     <p class="mt-1 text-sm leading-6 text-stone-600">{item.description}</p>
+                    {(__ARK_STAGING__ || import.meta.env.DEV) && (
+                      <button
+                        type="button"
+                        class="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-full border border-ark-brown/20 px-4 py-2 text-sm font-semibold text-ark-brown transition-colors hover:bg-ark-cream-dark"
+                        data-add-to-cart={item.id}
+                        data-cart-name={item.name}
+                      >
+                        Add to cart
+                      </button>
+                    )}
                   </figcaption>
                 </figure>
               ))}

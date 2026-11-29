@@ -13,6 +13,7 @@ import ReservationSection from '../components/ReservationSection.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import BackToTop from '../components/BackToTop.astro';
 import StickyWhatsApp from '../components/StickyWhatsApp.astro';
+import CartDrawer from '../components/CartDrawer.astro';
 ---
 
 <BaseLayout>
@@ -31,4 +32,5 @@ import StickyWhatsApp from '../components/StickyWhatsApp.astro';
   <SiteFooter />
   <StickyWhatsApp />
   <BackToTop />
+  {(__ARK_STAGING__ || import.meta.env.DEV) && <CartDrawer />}
 </BaseLayout>

@@ -6,14 +6,24 @@
   "scripts": {
     "dev": "astro dev",
     "dev:reservation-api": "node scripts/local-reservation-api.mjs",
+    "dev:order-api": "node scripts/local-order-api.mjs",
+    "dev:staging": "astro dev --config astro.staging.config.mjs --host 127.0.0.1 --port 4322 --ignore-lock",
+    "dev:staging:netlify": "astro dev --config astro.staging-netlify.config.mjs --host 127.0.0.1 --port 4323 --ignore-lock",
     "build": "astro build",
+    "build:staging": "astro build --config astro.staging.config.mjs",
+    "build:staging:netlify": "astro build --config astro.staging-netlify.config.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "test": "node --test",
     "generate:concept-images": "node scripts/generate-concept-images.mjs"
   },
   "dependencies": {
-    "astro": "7.4.12"
+    "@astrojs/netlify": "8.2.14",
+    "@astrojs/vercel": "11.0.22",
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.119.2",
+    "astro": "7.4.12",
+    "pg": "8.23.1"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
@@ -22,6 +32,7 @@
     "typescript": "6.0.2"
   },
   "overrides": {
-    "picomatch": "4.0.7"
+    "picomatch": "4.0.7",
+    "path-to-regexp": "6.3.0"
   }
 }

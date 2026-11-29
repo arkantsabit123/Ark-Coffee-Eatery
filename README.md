@@ -79,6 +79,7 @@
 - LocalBusiness structured data
 - GitHub Pages static hosting with manual WhatsApp reservations; no online payment processing or reservation database
 - Development-only reservation simulator with temporary in-memory data and no real payments
+- Development-only order checkout, private status links, local proof upload, and admin workflow backed by SQLite
 - Mobile sticky WhatsApp button
 - 404 page
 
@@ -106,13 +107,23 @@ npm run dev
 
 Open `http://localhost:4321/Ark-Coffee-Eatery/` (the project uses `/Ark-Coffee-Eatery/` as its base path).
 
-In development mode, the reservation section includes a local-only prototype. To use its in-memory API, start a second terminal and run:
+In development mode, the reservation section includes a local-only prototype. To avoid a connection warning there, start a second terminal and run:
 
 ```powershell
 npm run dev:reservation-api
 ```
 
 Use synthetic test details only. The local API binds to `127.0.0.1`, has no authentication or durable storage, sends no WhatsApp messages, and does not transfer or refund money. Restarting it clears its demo reservations. The production static build excludes the prototype.
+
+The cart can create locally stored demo orders and gives the customer a private status link. Start a second terminal:
+
+```powershell
+npm run dev:order-api
+```
+
+Open `/Ark-Coffee-Eatery/admin/` on the local dev site to create the first admin login and view orders. Reservations wait for the admin's availability check; transfer orders can upload synthetic JPEG/PNG/PDF proof (up to 5 MB) through the private customer status page. After payment is marked verified, staff must separately accept the order and advance it through preparing, ready, and completed. Proof files are stored outside `public/` in `.local/payment-proofs` and can only be downloaded through the authenticated local admin. The API binds to `127.0.0.1:8788`; order data persists in `.local/orders.sqlite`, and proof files persist until manually removed. Use synthetic customer data and fake proof files only. Do not send money or use the dashboard for real transactions. The cart, admin, and customer status controls are excluded from the static production build.
+
+Staff can edit or cancel an unpaid order from its card. Use **Show orders → Cancelled** to find and edit a cancelled order; it keeps its status and private link. Saving an active reservation sends it back to availability review. Resolve an attached proof before editing or cancelling, and leave verified orders intact. Restart the local order API after changing its JavaScript files.
 
 To test the API workflows from a third terminal, with Python 3 installed and the local API running, use:
 
@@ -161,6 +172,7 @@ Image descriptions and replacement guidance are maintained in [docs/design-syste
 | 14-item menu | Implemented |
 | WhatsApp interactions | Implemented |
 | Reservation backend | Local in-memory simulator only; no production database |
+| Order/admin preview | Local SQLite + private local proof files; no production backend |
 | Online payments | Not connected; transfer/e-wallet verification and refunds remain manual |
 | Analytics | Not active |
 | GitHub Pages deployment | Workflow included; repository Pages setting required |

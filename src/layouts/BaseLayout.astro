@@ -5,11 +5,13 @@ import { site } from '../data/site';
 interface Props {
   title?: string;
   description?: string;
+  robots?: string;
 }
 
 const {
   title = site.name,
   description = 'Ark Coffee & Eatery in Tangerang serves coffee and comfort food. View the menu, opening hours, location, and contact information.',
+  robots = 'index, follow',
 } = Astro.props;
 
 const localBusiness = {
@@ -19,17 +21,17 @@ const localBusiness = {
   address: {
     '@type': 'PostalAddress',
     streetAddress: site.addressLines.join(', '),
-    addressLocality: 'Kabupaten Tangerang',
-    addressRegion: 'Banten',
-    postalCode: '15810',
-    addressCountry: 'ID',
+    addressLocality: site.addressLocality,
+    addressRegion: site.addressRegion,
+    postalCode: site.postalCode,
+    addressCountry: site.addressCountry,
   },
   telephone: `+${site.whatsappNumber}`,
   openingHoursSpecification: [{
     '@type': 'OpeningHoursSpecification',
     dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
-    opens: '07:00',
-    closes: '22:00',
+    opens: site.openingTime,
+    closes: site.closingTime,
   }],
   sameAs: [site.instagramUrl],
 };
@@ -46,7 +48,7 @@ const socialImageUrl = `${canonicalUrl}og-image.png`;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
-    <meta name="robots" content="index, follow" />
+    <meta name="robots" content={robots} />
     <meta name="theme-color" content="#fdf8f3" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />

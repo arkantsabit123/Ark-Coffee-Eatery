@@ -42,5 +42,5 @@ import { reservationPolicy } from '../data/reservation';
       </ul>
     </div>
   </div>
-  {import.meta.env.DEV && <LocalReservationPrototype />}
+  {import.meta.env.DEV && !__ARK_STAGING__ && <LocalReservationPrototype />}
 </section>

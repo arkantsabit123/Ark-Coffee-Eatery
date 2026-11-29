@@ -44,11 +44,11 @@ import { reservationPolicy } from '../data/reservation';
         </label>
         <div class="grid grid-cols-2 gap-4">
           <label class="block text-sm font-semibold text-ark-brown">
-            Start time (10:00–20:00)
+            Start time ({reservationPolicy.bookingStartTime}–{reservationPolicy.latestBookingStart})
             <input class="mt-2 min-h-12 w-full rounded-xl border border-ark-brown/20 bg-white px-3 font-normal" name="startTime" type="time" min={reservationPolicy.bookingStartTime} max={reservationPolicy.latestBookingStart} required />
           </label>
           <label class="block text-sm font-semibold text-ark-brown">
-            End time (by 22:00)
+            End time (by {reservationPolicy.latestBookingEnd})
             <input class="mt-2 min-h-12 w-full rounded-xl border border-ark-brown/20 bg-white px-3 font-normal" name="endTime" type="time" min={reservationPolicy.bookingStartTime} max={reservationPolicy.latestBookingEnd} required />
           </label>
         </div>

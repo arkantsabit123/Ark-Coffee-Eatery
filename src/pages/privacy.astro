@@ -18,6 +18,11 @@ import { site } from '../data/site';
       <p class="mt-3 leading-8 text-stone-700">
         We collect only the reservation and contact information that you choose to send to the café through WhatsApp.
         The public static website does not store reservation data, accept payment, or verify transfers. No payment gateway is connected.
+        The local cart stores menu item IDs, quantities, and item notes in this browser. When a local demo order is submitted, its customer name,
+        phone number, order and reservation details are saved to a SQLite file on the developer's computer. Admin credentials are stored as a password hash.
+        A local-only order status link grants access to the matching demo order. Synthetic JPEG, PNG, or PDF proof files (maximum 5 MB) are stored
+        outside the public website in the developer's ignored <code>.local/payment-proofs</code> folder and are downloadable only through the local admin login.
+        This development-only order demo must use synthetic details and fake proof files; it sends nothing to the café and does not process or verify money.
       </p>
 
       <h2 class="mt-10 text-2xl font-semibold text-ark-brown">How it is used</h2>
@@ -29,15 +34,18 @@ import { site } from '../data/site';
 
       <h2 class="mt-10 text-2xl font-semibold text-ark-brown">Retention and deletion</h2>
       <p class="mt-3 leading-8 text-stone-700">
-        Reservation inquiries are retained for 12 months. The local prototype stores data only in temporary memory; restarting its local server erases it.
+        Reservation inquiries are retained for 12 months.         Local demo orders persist across server restarts in the ignored file
+        (<code>.local/orders.sqlite</code>); proof files persist in <code>.local/payment-proofs</code> until the developer deletes them.
+        Do not enter real customer details or upload real payment screenshots in the local demo.
         To request correction or deletion of reservation information,
         contact <a class="underline" href={`mailto:${site.privacyContact}`}>{site.privacyContact}</a>.
       </p>
 
       <h2 class="mt-10 text-2xl font-semibold text-ark-brown">Your choices</h2>
       <p class="mt-3 leading-8 text-stone-700">
-        Send payment proof through WhatsApp only after placing a reservation request. Staff review availability and payment manually within 30 minutes
-        after proof is received. A reservation is not confirmed until staff confirms it. No payment or refund is processed automatically by this website.
+        For real reservation inquiries, contact the café through WhatsApp; staff review availability and payment proof manually. A reservation is not confirmed
+        until staff confirms it. The local order preview checks reservation availability before its demo payment step, but it is not publicly available.
+        No payment or refund is processed automatically by this website.
       </p>
 
       <a

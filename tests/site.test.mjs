@@ -1,9 +1,24 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import test from 'node:test';
 
 const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
 const privacyHtml = await readFile(new URL('../dist/privacy/index.html', import.meta.url), 'utf8');
+const adminHtml = await readFile(new URL('../dist/admin/index.html', import.meta.url), 'utf8');
+const orderStatusHtml = await readFile(new URL('../dist/order-status/index.html', import.meta.url), 'utf8');
+const buildAssets = await readdir(new URL('../dist/_astro/', import.meta.url));
+const builtScripts = await Promise.all(
+  buildAssets
+    .filter((name) => name.endsWith('.js'))
+    .map((name) => readFile(new URL(`../dist/_astro/${name}`, import.meta.url), 'utf8')),
+);
+const cartDrawer = await readFile(new URL('../src/components/CartDrawer.astro', import.meta.url), 'utf8');
+const cartScript = await readFile(new URL('../src/scripts/cart.ts', import.meta.url), 'utf8');
+const orderStatusPage = await readFile(new URL('../src/pages/order-status.astro', import.meta.url), 'utf8');
+const orderStatusScript = await readFile(new URL('../src/scripts/order-status.ts', import.meta.url), 'utf8');
+const adminScript = await readFile(new URL('../src/scripts/admin-orders.ts', import.meta.url), 'utf8');
+const menuComponent = await readFile(new URL('../src/components/MenuSection.astro', import.meta.url), 'utf8');
+const headerComponent = await readFile(new URL('../src/components/SiteHeader.astro', import.meta.url), 'utf8');
 
 test('renders all 11 page regions in the documented order', () => {
   const regions = [...html.matchAll(/data-page-region="([^"]+)"/g)].map((match) => match[1]);
@@ -38,6 +53,34 @@ test('shows all four menu categories, 14 approved items, and six gallery images'
   }
   assert.equal((html.match(/id="gallery-photo-/g) ?? []).length, 6);
   assert.equal((html.match(/<img/g) ?? []).length, 22);
+});
+
+test('keeps the local cart and payment demo out of the production static build', () => {
+  assert.doesNotMatch(html, /data-add-to-cart=|id="cart-dialog"|6250649621|081295709620/i);
+  assert.doesNotMatch(adminHtml, /data-admin-setup-form|data-admin-login-form|data-admin-mfa|data-admin-orders/);
+  assert.doesNotMatch(orderStatusHtml, /data-order-status-content|payment proof|6250649621|081295709620/i);
+  assert.doesNotMatch(builtScripts.join('\n'), /data-admin-setup-form|data-admin-login-form|\/api\/admin\/(setup|mfa)|\/api\/orders|6250649621|081295709620/i);
+  assert.match(menuComponent, /import\.meta\.env\.DEV/);
+  assert.match(headerComponent, /import\.meta\.env\.DEV/);
+  assert.match(cartDrawer, /Customer details/i);
+  assert.match(cartDrawer, /Phone number/i);
+  assert.match(cartDrawer, /How would you like to order\?/i);
+  assert.match(cartDrawer, /Dine in/i);
+  assert.match(cartDrawer, /Takeaway/i);
+  assert.match(cartDrawer, /Reservation details/i);
+  assert.match(cartDrawer, /data-order-status-link/);
+  assert.match(cartDrawer, /data-copy-order-status/);
+  assert.match(cartScript, /\/api\/orders/);
+  assert.match(cartScript, /result\.receiptToken/);
+  assert.match(orderStatusPage, /data-payment-proof-form/);
+  assert.match(orderStatusScript, /BCA transfer: 6250649621/);
+  assert.match(orderStatusScript, /GoPay: 081295709620/);
+  assert.match(orderStatusScript, /\/payment-proof/);
+  assert.match(orderStatusScript, /\/status/);
+  assert.match(orderStatusScript, /data-demo-receipt/);
+  assert.match(adminScript, /data-order-action/);
+  assert.match(cartScript, /phoneDigits = phone\.replace\(/);
+  assert.doesNotMatch(cartScript, /simulate-verification|generateDemoOrderCode|payment-notice/);
 });
 
 test('uses the approved WhatsApp number and does not activate data collection', () => {
@@ -82,7 +125,9 @@ test('shows the approved full-payment reservation policy without a live local de
 test('explains the public privacy policy and local-only prototype handling', () => {
   assert.match(privacyHtml, /public static website does not store reservation data/i);
   assert.match(privacyHtml, /No payment gateway is connected/i);
-  assert.match(privacyHtml, /temporary memory/i);
+  assert.match(privacyHtml, /SQLite file on the developer's computer/i);
+  assert.match(privacyHtml, /\.local\/orders\.sqlite/);
+  assert.match(privacyHtml, /\.local\/payment-proofs/);
   assert.match(privacyHtml, /12 months/i);
 });
 

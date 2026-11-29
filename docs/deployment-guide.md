@@ -857,7 +857,8 @@ A condensed checklist covering all phases.
 - **Selected host:** GitHub Pages project site at `https://arkantsabit123.github.io/Ark-Coffee-Eatery/`.
 - **Deployment workflow:** `.github/workflows/deploy.yml` builds on pushes to `main`, uploads `dist/`, and deploys to GitHub Pages.
 - Run locally with `npm install` and `npm run dev`. Run `npm run check`, `npm run build`, then `npm run test` before previewing with `npm run preview`.
-- For the offline prototype, start `npm run dev` and `npm run dev:reservation-api` in separate terminals. The API binds only to `127.0.0.1:8787`, holds state in memory, and accepts only local preview origins. Use synthetic values only. It has no authentication and must not be deployed.
+- For the offline reservation prototype, start `npm run dev` and `npm run dev:reservation-api` in separate terminals. The API binds only to `127.0.0.1:8787`, holds state in memory, and accepts only local preview origins. Use synthetic values only.
+- For the separate local order/admin preview, start `npm run dev` and `npm run dev:order-api` in separate terminals, then open the site under `/Ark-Coffee-Eatery/`; open `/Ark-Coffee-Eatery/admin/` for the dashboard. The order API binds only to `127.0.0.1:8788`, persists orders in `.local/orders.sqlite`, and stores synthetic proof files privately under `.local/payment-proofs`. Customers use the private status link created by checkout to upload a fake proof and follow staff updates. Staff checks reservation availability first, verifies payment, explicitly accepts, then advances the order through preparation, ready, and completion. Create the first admin account locally. Use synthetic values and fake files only; do not send money or use the demo dashboard for real transactions. Neither local API may be deployed.
 - The production reservation experience remains WhatsApp/manual. Full pre-order payment (minimum Rp 250,000 per reservation, tax included) is made by bank transfer/e-wallet and verified manually through WhatsApp. No gateway API, persistent database, or automatic refund is active.
 - Keep static Astro pages, but **choose Vercel Functions or Netlify Functions** for `/api/reservations` if using the preferred v2 same-origin API. Pure static CDN hosting cannot execute this route. Select **one** hosting provider for production and document the decision.
 - Legacy instructions to post JSON directly from the browser to Apps Script are **deprecated**. CORS cannot be fixed simply by setting Apps Script to `Anyone`.
@@ -887,3 +888,41 @@ Never commit `.env`, secrets, or exported reservation sheets. `PUBLIC_APPS_SCRIP
 - Re-run critical smoke tests after rollback. Record incident ID, timeline, root cause, owner, corrective action.
 ### No false success
 A `curl` success response alone is **not** sufficient proof of browser integration, Sheet storage, or notification. Confirm all three separately.
+
+## ADR-012 private staging build
+
+**Deployment gate:** The owner confirmed this is staging for a real café ordering system. The current Vercel workspace is on Hobby according to the owner-supplied audit. Do not deploy to that workspace. Confirm a business-eligible hosting destination and obtain approval for any spend before proceeding.
+
+The repository uses a separate Astro config for the staging checkout and staff dashboard. GitHub Pages continues to use `npm run build`. Use `npm run dev:staging` for a loopback test or `npm run build:staging` to produce a local Vercel build artifact without publishing it. The staging config rejects Vercel production builds.
+
+Local emulation requires a disposable Postgres instance with the two staging migrations and a local Supabase service or test double for Auth and Storage. Set the variables from `.env.staging.example` in the starting process environment. If using an ignored `.env.staging.local` file, launch Astro through Node with `node --env-file=.env.staging.local node_modules/astro/bin/astro.mjs dev --config astro.staging.config.mjs --host 127.0.0.1 --port 4322 --ignore-lock`. The staging runtime accepts only loopback backing services outside Vercel. The test SQL fixture is for disposable vanilla PostgreSQL with stand-ins; it is never applied to managed Supabase.
+
+Before an authorized hosted test:
+
+1. Confirm the named Vercel staging project and Supabase ref `vdvipvwahlmjmdohnzre`. Verify that Preview protection is enabled and restrict access to named test users. Use the generated deployment URL and keep production settings, domains, and existing GitHub Pages deployment intact.
+2. The two versioned SQL migrations were applied to staging via the provider API, as reported by the owner. Check the local-to-hosted version mapping in `test-plan.md` before any CLI migration push. Create a dedicated database login with membership in `ark_staging_app` and no owner privileges. Use the project-specific database or session pooler URL with the trusted TLS CA. Do not put SSL options in that connection URL.
+3. Disable public Supabase signup. Provision a test Auth identity through the private project and add its UUID to `ark_private.staff_members`. Staff completes TOTP setup at `/admin/`; only AAL2 staff can access orders. Local demo credentials are not accepted here.
+4. On an approved eligible Vercel project, add the six server-only variables listed below to the **Preview** environment. Keep credentials out of the repo, chat, and browser. Leave real payment and notifications disabled. Configure the Vercel build command as `npm run build:staging`.
+5. Run the staged checks from `test-plan.md`. Record exact deployment revision, access tests, and cleanup evidence. Do not promote to production.
+
+Staging proof uploads are capped at 3 MiB before Base64 encoding. A provider/storage interruption can leave private orphan files; confirm disposal of synthetic files after the test. Release remains blocked until managed Auth, Storage, and protected deployment checks pass.
+
+| Preview variable | Required value |
+|---|---|
+| `ARK_STAGING_DATABASE_URL` | Dedicated database login connection URL |
+| `ARK_STAGING_DATABASE_CA` | Trusted Supabase database CA in PEM format |
+| `ARK_STAGING_SUPABASE_URL` | Staging project's Supabase URL |
+| `ARK_STAGING_SUPABASE_PUBLISHABLE_KEY` | Staging publishable Auth key |
+| `ARK_STAGING_SUPABASE_SECRET_KEY` | Staging backend credential for private Storage |
+| `ARK_STAGING_STATUS_SECRET` | Stable, randomly generated secret of at least 32 bytes |
+
+`ARK_STAGING_ORIGIN` in `.env.staging.example` is for local testing only. Hosted Vercel Preview uses `VERCEL_URL`.
+
+### Netlify Free private staging
+
+- `npm run build:staging:netlify` generates the Netlify SSR function in `.netlify/v1/functions/ssr/` and assets in `.local/netlify-staging-dist/`. This is separate from the static GitHub Pages output and the Vercel staging build.
+- `npm run dev:staging:netlify` listens only on `http://127.0.0.1:4323`. Supply local fixture variables from `.env.staging.example`; if explicitly setting `ARK_STAGING_ORIGIN`, use port `4323`. The local build only accepts loopback services and cannot serve a hosted request.
+- A hosted build is accepted only with Netlify's `CONTEXT=deploy-preview` and the generated `deploy-preview-<number>--<site>.netlify.app` URL from `DEPLOY_PRIME_URL`. The runtime answers at that exact origin. Keep the six database, Supabase and status-token variables above scoped to Deploy Previews after approval. Use no real payment data.
+- Configuration evidence from 2026-11-29 confirms the restricted application login through the Supabase session pooler with the trusted CA and all six required names in Netlify's Deploy Preview context. The database URL, CA, status secret, and Supabase server key are marked secret. This is configuration evidence only; no Netlify artifact has been deployed.
+- Before any hosted test, confirm the Free plan and hard credit limit, restrict project and Preview visibility to the team owner, verify Node version and runtime handling of server-only secrets, and provision the least-privilege Supabase login and trusted TLS CA. Verify anonymous denial for the preview site, direct SSR function and admin routes, then run authorized checkout, Auth/MFA and private-proof smoke tests. Site protection must be verified in Netlify; the application's hostname restriction is additional defense.
+- The owner approved preparing a single-tester private staging project on Netlify Free. Verify the target team's plan and private visibility before uploading any artifact. Do not link the GitHub repository, enable paid features, or publish to Production as part of staging setup.
