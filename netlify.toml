@@ -2,3 +2,8 @@
 command = "npm run build:staging:netlify"
 publish = ".local/netlify-staging-dist"
 
+[[redirects]]
+from = "/*"
+to = "/.netlify/functions/ssr"
+status = 200
+
