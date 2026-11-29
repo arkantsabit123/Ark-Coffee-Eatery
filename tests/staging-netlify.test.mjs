@@ -6,20 +6,23 @@ import { stagingRuntime } from '../src/server/staging-runtime.mjs';
 
 const preview = process.env.ARK_TEST_NETLIFY_PREVIEW_ORIGIN
   ?? 'https://deploy-preview-7--ark-coffee-eatery-staging.netlify.app';
+const draft = 'https://0123456789abcdef01234567--ark-coffee-eatery-staging.netlify.app';
 const deploy = { NETLIFY: 'true', CONTEXT: 'deploy-preview', SITE_NAME: 'ark-coffee-eatery-staging', DEPLOY_PRIME_URL: preview };
 
-test('Netlify staging build accepts only the generated preview URL and keeps local builds loopback-only', () => {
+test('Netlify staging build accepts only generated draft or preview URLs and keeps local builds loopback-only', () => {
   assert.equal(netlifyStagingTarget({}), 'local');
   assert.equal(netlifyStagingTarget(deploy), preview);
+  assert.equal(netlifyStagingTarget({ ...deploy, DEPLOY_PRIME_URL: draft }), draft);
   for (const context of ['production', 'branch-deploy', 'dev', undefined]) {
     assert.throws(() => netlifyStagingTarget({ ...deploy, CONTEXT: context }), /only builds/);
   }
   for (const url of ['https://ark-coffee-eatery-staging.netlify.app', 'https://deploy-preview-7--another.netlify.app',
     preview + '/admin', preview + '.example.test']) {
-    assert.throws(() => netlifyStagingTarget({ ...deploy, DEPLOY_PRIME_URL: url }), /generated Deploy Preview/);
+    assert.throws(() => netlifyStagingTarget({ ...deploy, DEPLOY_PRIME_URL: url }), /generated draft or Deploy Preview/);
   }
   assert.throws(() => netlifyStagingTarget({ VERCEL: '1' }), /Vercel staging/);
   assert.equal(netlifyStagingAllowsRequest(preview, new URL(preview + '/admin/')), true);
+  assert.equal(netlifyStagingAllowsRequest(draft, new URL(draft + '/admin/')), true);
   assert.equal(netlifyStagingAllowsRequest(preview, new URL('http://localhost/admin/'), new Headers({ Host: new URL(preview).host })), true);
   assert.equal(netlifyStagingAllowsRequest(preview, new URL('http://localhost/admin/'), new Headers({ 'X-Forwarded-Host': new URL(preview).host })), true);
   assert.equal(netlifyStagingAllowsRequest(preview, new URL('http://localhost/admin/'), new Headers({ Host: 'another.netlify.app' })), false);

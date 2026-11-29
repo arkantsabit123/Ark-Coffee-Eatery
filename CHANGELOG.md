@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased — Netlify staging compatibility
+- Deployed the first private Netlify staging draft on 2026-11-29 without Git integration or a Production publish. Corrected the manual CLI flow to combine `--draft`, the pinned `deploy-preview-1` alias, and the `deploy-preview` environment context; the admin page now reaches the Supabase-backed runtime instead of returning 503.
+- Verified anonymous HTTP 401 responses for the draft root, admin route, and direct SSR function; the unpublished project domain remains 404. In the authenticated owner browser, `/admin/` rendered without the unavailable banner and `/api/admin/session` returned the expected pre-login 401.
+- Allowed Netlify's generated immutable draft URL format in the hostname guard while continuing to reject the project Production hostname and non-target hosts.
 - Prepared a local Release Candidate: clean-installed the lockfile, centralized remaining business facts, exercised every conditional PostgreSQL and Netlify artifact scenario across local and simulated Preview runs, and kept deployment disabled.
 - Pinned `path-to-regexp` 6.3.0 through `overrides` to remove the audit's high-severity routing dependency finding. The latest Netlify adapter tree still reports 10 moderate build-tool findings with no compatible non-breaking audit fix; forced adapter downgrades were rejected.
 - Added an opt-in Netlify SSR build restricted to generated Deploy Preview hostnames. Verified locally against PostgreSQL and a separately simulated Preview artifact. No Netlify deployment was created.

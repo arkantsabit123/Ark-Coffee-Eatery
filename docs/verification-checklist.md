@@ -7,7 +7,7 @@
 
 > **Purpose:** Acceptance-test the single-page Ark Coffee & Eatery website before and after launch. Derived from `Blueprint.md`, `Cheatsheet.md`, `Content Guide.md`, `Deployment Guide.md`, and `Design System.md` (all v1.0.0, 17 November 2026).
 >
-> **Status:** Local static site and development-only in-memory reservation simulator are verified. Production storage, authentication, payment integration, staging, and production requirements remain inactive or unverified.
+> **Status:** Local static flows are verified and private Netlify staging is active with anonymous denial and runtime initialization verified. Staff password/TOTP, hosted Storage, complete staging order flows, and all production requirements remain unverified.
 
 ## Verification record
 
@@ -356,6 +356,7 @@ These are **documentation conflicts or assumptions**, not confirmed application 
 | QA-035 | ARK-F07, ARK-F11–F13, ARK-N03 | Build and invoke local Netlify SSR artifacts in loopback and simulated Preview contexts | Preview-only guard, persisted checkout and replay, and protected admin data | P0 | PASS (local compatibility) | 2026-11-28: local checkout against PostgreSQL, unauthenticated admin rejection, and wrong-host rejection in the simulated Preview artifact. Live Netlify access and hosted MFA remain open. |
 | QA-036 | ARK-F07, ARK-F11–F15, ARK-N03 | Rotate the restricted staging database credential, verify the application login over trusted TLS, and configure Netlify Preview variables | Least-privilege login succeeds with CA and hostname validation; all six variables exist only in Deploy Preview; sensitive values are secret | P0 | PASS (configuration) | 2026-11-29: real session-pooler login and role-membership check passed with `verify-full`; Netlify metadata showed all six expected names and secret flags for database URL/CA, status secret, and server key. No deployment or hosted application request. |
 | QA-037 | ARK-F12, ARK-N03 | Review managed Supabase security, performance, and health advisors before RC commit | No unreviewed critical advisor; remaining findings have explicit gates | P0 | PASS WITH OPEN GATES | 2026-11-29: health clear; leaked-password protection disabled (warning), staff-event foreign key unindexed (info), and one unused index (info). Enable/review Auth password protection before hosted staff testing; schema performance notes are non-blocking for the empty private staging dataset. |
+| QA-038 | ARK-F07, ARK-F12, ARK-N03 | Deploy the first private Netlify draft and verify access protection plus runtime initialization | Anonymous root/admin/function denied; Production unpublished; authenticated admin page reaches hosted runtime without 503 | P0 | PASS WITH OPEN E2E | 2026-11-29: anonymous checks returned 401, project Production domain returned 404, and the authenticated owner browser received the expected pre-login 401 from `/api/admin/session` with no unavailable-runtime banner. Password/TOTP, Storage and order lifecycle remain open. |
 
 ### Requirement-to-file map
 
