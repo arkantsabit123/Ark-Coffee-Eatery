@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { LocalOrderError } from './order-rules.mjs';
+import { actionPermission } from './staff-roles.mjs';
 
 const proofLimit = 3 * 1024 * 1024;
 const proofJsonLimit = Math.ceil(proofLimit / 3) * 4 + 256;
@@ -52,28 +53,52 @@ function orderToken(request) {
   return request.headers.get('authorization')?.match(/^Bearer ([A-Za-z0-9_-]{43})$/)?.[1] ?? '';
 }
 
-export function createStagingApi({ store, storage, authForRequest, origin }) {
+export function createStagingApi({
+  store, storage, authForRequest, origin, mode = 'staging', paymentInstructions = null,
+  allowedPaymentMethods = null, rateLimit = null,
+}) {
   return async (context) => {
     const { request, params } = context;
     const { method } = request;
     try {
+      const clientKey = context.clientAddress
+        || request.headers.get('x-nf-client-connection-ip')
+        || request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
+        || 'unavailable';
+      const limit = async (scope, maximum, seconds) => {
+        if (rateLimit) await rateLimit(scope, clientKey, maximum, seconds);
+      };
       if (!['GET', 'HEAD'].includes(method) && request.headers.get('origin') !== origin) fail('Origin is not allowed.', 403);
       const parts = (params.route ?? '').split('/').filter(Boolean);
-      if (method === 'GET' && parts.join('/') === 'health') return reply({ status: 'ok', mode: 'staging' });
+      if (method === 'GET' && parts.join('/') === 'health') return reply({ status: 'ok', mode });
       if (parts[0] === 'orders') {
         if (parts.length === 1 && method === 'POST') {
-          const { created, ...result } = await store.createOrder(await jsonBody(request), request.headers.get('idempotency-key'));
+          await limit('checkout', 10, 600);
+          const payload = await jsonBody(request);
+          if (allowedPaymentMethods && !allowedPaymentMethods.has(payload.paymentMethod)) fail('Choose a supported payment method.');
+          const { created, ...result } = await store.createOrder(payload, request.headers.get('idempotency-key'));
           return reply(result, created ? 201 : 200);
         }
         const [, code, action] = parts;
         if (parts.length !== 3 || !orderCodePattern.test(code)) fail('Route not found.', 404);
         const token = orderToken(request);
         if (!token) fail('Order not found.', 404);
-        if (method === 'GET' && action === 'status') return reply(await store.customerStatus(code, token));
+        if (method === 'GET' && action === 'status') {
+          await limit('status', 120, 600);
+          const result = await store.customerStatus(code, token);
+          const canRevealTransfer = result.status === 'awaiting_payment' && result.order?.payment_method !== 'cash';
+          return reply({
+            ...result,
+            paymentInstructions: mode === 'production' && canRevealTransfer ? paymentInstructions : null,
+          });
+        }
         if (method === 'PATCH' && action === 'payment-method') {
-          return reply(await store.paymentMethod(code, token, (await jsonBody(request)).paymentMethod));
+          const methodName = (await jsonBody(request)).paymentMethod;
+          if (allowedPaymentMethods && !allowedPaymentMethods.has(methodName)) fail('Choose a supported payment method.');
+          return reply(await store.paymentMethod(code, token, methodName));
         }
         if (method === 'POST' && action === 'payment-proof') {
+          await limit('proof', 10, 3600);
           const proof = readProof((await jsonBody(request, proofJsonLimit)).fileBase64);
           return reply(await store.attachProof(code, token, proof, () => storage.upload(proof)), 201);
         }
@@ -84,14 +109,20 @@ export function createStagingApi({ store, storage, authForRequest, origin }) {
         if (parts.length === 2) {
           if (method === 'GET' && area === 'setup-status') return reply({ setupNeeded: false });
           if (method === 'POST' && area === 'login') {
+            await limit('login', 10, 900);
             const { username, password } = await jsonBody(request);
             return reply(await auth.login(username, password));
           }
           if (method === 'GET' && area === 'session') return reply(await auth.identity());
           if (method === 'POST' && area === 'logout') return reply(await auth.logout());
           if (method === 'GET' && area === 'orders') {
-            const staff = await auth.requireStaff();
-            return reply({ orders: await store.listOrders(), username: staff.username });
+            const staff = await auth.requireStaff('orders:read');
+            return reply({
+              orders: await store.listOrders(staff.role),
+              username: staff.username,
+              role: staff.role,
+              permissions: staff.permissions,
+            });
           }
         }
         if (parts.length === 3 && area === 'mfa') {
@@ -104,7 +135,8 @@ export function createStagingApi({ store, storage, authForRequest, origin }) {
           }
         }
         if (parts.length === 4 && area === 'orders' && orderCodePattern.test(code) && actions.has(action)) {
-          const staff = await auth.requireStaff();
+          const permission = action === 'proof' ? 'proofs:read' : actionPermission[action];
+          const staff = await auth.requireStaff(permission);
           if (method === 'GET' && action === 'proof') {
             const { key } = await store.proof(code);
             return new Response(await storage.download(key), {
@@ -115,7 +147,9 @@ export function createStagingApi({ store, storage, authForRequest, origin }) {
           }
           if (method === 'POST' && action !== 'proof') {
             const body = ['edit', 'cancel', 'availability'].includes(action) ? await jsonBody(request) : {};
-            const { detachedKey, ...result } = await store.staffAction(code, action, body, staff.id);
+            const { detachedKey, ...result } = await store.staffAction(code, action, body, {
+              id: staff.id, role: staff.role,
+            });
             if (detachedKey) {
               try { await storage.remove(detachedKey); }
               catch { console.error('Staging proof cleanup failed; the object remains private.'); }

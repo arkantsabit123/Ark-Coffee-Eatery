@@ -13,7 +13,7 @@ interface OrderItem {
 interface AdminOrder {
   order_code: string;
   customer_name: string;
-  phone: string;
+  phone: string | null;
   fulfillment: string;
   reservation_name: string | null;
   reservation_date: string | null;
@@ -57,7 +57,25 @@ let savingEdit = false;
 let refreshVersion = 0;
 let ordersRefreshTimer: number | undefined;
 let factorId: string | null = null;
-type StaffSession = { username: string; mfaRequired?: boolean };
+type StaffSession = { username: string; role?: string; permissions?: string[]; mfaRequired?: boolean };
+const localDemoPermissions = [
+  'orders:read', 'orders:edit', 'orders:cancel', 'reservations:review',
+  'proofs:read', 'payments:review', 'orders:accept', 'orders:progress',
+];
+let staffRole = 'local admin';
+let staffPermissions = new Set(localDemoPermissions);
+
+const actionPermissions: Record<string, string> = {
+  availability: 'reservations:review',
+  verify: 'payments:review',
+  'reject-proof': 'payments:review',
+  accept: 'orders:accept',
+  prepare: 'orders:progress',
+  ready: 'orders:progress',
+  complete: 'orders:progress',
+  edit: 'orders:edit',
+  cancel: 'orders:cancel',
+};
 
 function showMessage(message: string, isError = false): void {
   if (!messageElement) return;
@@ -94,7 +112,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       },
     });
   } catch {
-    throw new Error('Local order API is not running. Start npm run dev:order-api in another terminal.');
+    throw new Error(__ARK_PRODUCTION__
+      ? 'The order service is temporarily unavailable.'
+      : 'Local order API is not running. Start npm run dev:order-api in another terminal.');
   }
 
   const body: unknown = await response.json();
@@ -169,7 +189,7 @@ function renderOrder(order: AdminOrder): HTMLElement {
   details.className = 'mt-4 grid gap-2 text-sm sm:grid-cols-2';
   const detailValues: Array<[string, string]> = [
     ['Customer', order.customer_name],
-    ['Phone', order.phone],
+    ['Phone', order.phone ?? 'Restricted for this role'],
     ['Order type', order.fulfillment === 'reservation' ? 'Reservation' : order.fulfillment === 'dine-in' ? 'Dine in' : 'Takeaway'],
     ['Payment', paymentLabel(order.payment_method)],
   ];
@@ -226,7 +246,7 @@ function renderOrder(order: AdminOrder): HTMLElement {
   total.textContent = `Total: ${currency(order.total)}`;
   footer.append(total);
 
-  if (order.has_payment_proof) {
+  if (order.has_payment_proof && staffPermissions.has('proofs:read')) {
     const proofLink = document.createElement('a');
     proofLink.className = 'inline-flex min-h-11 items-center justify-center rounded-full border border-ark-brown/20 bg-white px-4 py-2 text-sm font-semibold text-ark-brown';
     proofLink.href = `/api/admin/orders/${encodeURIComponent(order.order_code)}/proof`;
@@ -248,8 +268,10 @@ function renderOrder(order: AdminOrder): HTMLElement {
     );
   } else if (order.status === 'awaiting_verification' && order.has_payment_proof) {
     actionButtons.push(
-      { action: 'verify', label: 'Verify transfer (demo)', confirmation: `Mark the local demo payment for ${order.order_code} as verified? No real funds are received.` },
-      { action: 'reject-proof', label: 'Request new proof', confirmation: `Reject the current demo proof for ${order.order_code} and ask the customer to upload another?` },
+      { action: 'verify', label: 'Verify transfer', confirmation: __ARK_PRODUCTION__
+        ? `Confirm that an authorized staff member matched the real transfer for ${order.order_code}?`
+        : `Mark the local demo payment for ${order.order_code} as verified? No real funds are received.` },
+      { action: 'reject-proof', label: 'Request new proof', confirmation: `Reject the current proof for ${order.order_code} and ask the customer to upload another?` },
     );
   } else if (order.status === 'awaiting_cash_payment') {
     actionButtons.push({
@@ -258,7 +280,7 @@ function renderOrder(order: AdminOrder): HTMLElement {
       confirmation: `Mark the local demo cash payment for ${order.order_code} as received? No real funds are received.`,
     });
   } else if (order.status === 'paid') {
-    actionButtons.push({ action: 'accept', label: 'Accept order', confirmation: `Accept local demo order ${order.order_code}?` });
+    actionButtons.push({ action: 'accept', label: 'Accept order', confirmation: `Accept order ${order.order_code}?` });
   } else if (order.status === 'accepted') {
     actionButtons.push({ action: 'prepare', label: 'Start preparing', confirmation: `Mark ${order.order_code} as being prepared?` });
   } else if (order.status === 'preparing') {
@@ -278,7 +300,7 @@ function renderOrder(order: AdminOrder): HTMLElement {
     confirmation: `Cancel ${order.order_code}? The order will move to the Cancelled view.`,
   });
 
-  actionButtons.forEach(({ action, label, confirmation, available }) => {
+  actionButtons.filter(({ action }) => staffPermissions.has(actionPermissions[action])).forEach(({ action, label, confirmation, available }) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'inline-flex min-h-11 items-center justify-center rounded-full bg-ark-brown px-5 py-2 text-sm font-semibold text-white';
@@ -306,9 +328,11 @@ function renderOrders(): void {
 async function loadOrders(): Promise<void> {
   if (editDialog?.open) return;
   const version = ++refreshVersion;
-  const result = await request<{ orders: AdminOrder[] }>('/api/admin/orders');
+  const result = await request<{ orders: AdminOrder[]; role?: string; permissions?: string[] }>('/api/admin/orders');
   if (!Array.isArray(result.orders)) throw new Error('The local API returned an invalid order list.');
   if (version !== refreshVersion || editDialog?.open) return;
+  if (Array.isArray(result.permissions)) staffPermissions = new Set(result.permissions);
+  if (result.role) staffRole = result.role;
   orders = result.orders;
   renderOrders();
 }
@@ -391,7 +415,7 @@ function openEditor(order: AdminOrder): void {
     ? `${order.order_code} · This order will stay cancelled after saving.`
     : `${order.order_code} · Saving returns this order to availability review or payment.`;
   for (const [name, value] of Object.entries({
-    name: order.customer_name, phone: order.phone, fulfillment: order.fulfillment,
+    name: order.customer_name, phone: order.phone ?? '', fulfillment: order.fulfillment,
     paymentMethod: order.payment_method, reservationName: order.reservation_name,
     reservationDate: order.reservation_date, reservationTime: order.reservation_time, partySize: order.party_size,
   })) editField(name).value = value == null ? '' : String(value);
@@ -458,9 +482,11 @@ function editFieldIfPresent(): void {
   });
 }
 
-async function showDashboard(username: string): Promise<void> {
+async function showDashboard(session: StaffSession): Promise<void> {
   showSection('dashboard');
-  if (identityElement) identityElement.textContent = `Signed in as ${username}`;
+  staffRole = session.role ?? 'local admin';
+  staffPermissions = new Set(session.permissions ?? localDemoPermissions);
+  if (identityElement) identityElement.textContent = `Signed in as ${session.username} · ${staffRole}`;
   await loadOrders();
   window.clearInterval(ordersRefreshTimer);
   ordersRefreshTimer = window.setInterval(() => {
@@ -482,7 +508,7 @@ async function advanceSession(session: StaffSession): Promise<void> {
     return;
   }
   factorId = null;
-  await showDashboard(session.username);
+  await showDashboard(session);
 }
 
 if (__ARK_STAGING__) {
@@ -575,7 +601,7 @@ document.querySelector<HTMLFormElement>('[data-admin-setup-form]')?.addEventList
     });
     form.reset();
     showMessage('Local admin account created. Keep these demo credentials private on this computer.');
-    await showDashboard(result.username);
+    await showDashboard({ username: result.username });
   } catch (error) {
     showMessage(error instanceof Error ? error.message : 'Could not create the local admin.', true);
   } finally {
@@ -599,7 +625,7 @@ document.querySelector<HTMLFormElement>('[data-admin-login-form]')?.addEventList
       }),
     });
     form.reset();
-    showMessage('Signed in to the local order dashboard.');
+    showMessage(__ARK_PRODUCTION__ ? 'Signed in to the order dashboard.' : 'Signed in to the local order dashboard.');
     await advanceSession(result);
   } catch (error) {
     showMessage(error instanceof Error ? error.message : 'Could not sign in.', true);
@@ -610,7 +636,7 @@ document.querySelector<HTMLFormElement>('[data-admin-login-form]')?.addEventList
 
 document.querySelector<HTMLButtonElement>('[data-refresh-orders]')?.addEventListener('click', () => {
   loadOrders().then(
-    () => showMessage('Demo orders refreshed. Do not send money or use this dashboard for real transactions.'),
+    () => showMessage(__ARK_PRODUCTION__ ? 'Orders refreshed.' : 'Demo orders refreshed. Do not send money or use this dashboard for real transactions.'),
     (error: unknown) => showMessage(error instanceof Error ? error.message : 'Could not load orders.', true),
   );
 });
@@ -639,7 +665,7 @@ ordersContainer?.addEventListener('click', (event) => {
     openEditor(order);
     return;
   }
-  if (!window.confirm(target.dataset.confirmation ?? `Update local demo order ${orderCode}?`)) return;
+  if (!window.confirm(target.dataset.confirmation ?? `Update order ${orderCode}?`)) return;
 
   target.disabled = true;
   const body = action === 'availability'
@@ -652,7 +678,7 @@ ordersContainer?.addEventListener('click', (event) => {
     () => loadOrders().then(
       () => showMessage(action === 'cancel'
         ? `Order ${orderCode} cancelled. Select Cancelled to view or edit it.`
-        : `Local demo order ${orderCode} updated to ${action.replaceAll('-', ' ')}.`),
+        : `Order ${orderCode} updated to ${action.replaceAll('-', ' ')}.`),
       (error: unknown) => showMessage(error instanceof Error ? error.message : 'The order was updated but the list could not refresh.', true),
     ),
     (error: unknown) => {

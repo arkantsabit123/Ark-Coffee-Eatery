@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — production transaction hardening
+- Recorded the owner-approved GitHub Pages → Netlify transactional app → separate Supabase production topology with manual transfer only, free plans only, and no payment gateway or transaction-fee service.
+- Added least-privilege Owner, Manager, Cashier and Operator permissions enforced on every staff order action, with role snapshots in audit events and role-aware dashboard controls.
+- Added an isolated Netlify production build that rejects staging Supabase, owner database credentials, non-production hosts, incomplete transfer configuration and logins without the non-login production app role.
+- Added private-token-only transfer instructions, a single manual-transfer method, database-backed public-route rate limiting, production privacy/copy, and a fail-closed WhatsApp response when the production runtime is unavailable.
+- Added production configuration, role, rate-limit and artifact regression tests. No production project, credential, real account detail, deployment, customer message or payment was created.
+
 ## Unreleased — Netlify staging compatibility
 - Completed the first hosted synthetic order lifecycle on the private draft: one dine-in BCA order stored canonical pricing, uploaded a proof to the private bucket, and advanced through verified, accepted, preparing, ready and completed with all staff events attributed. No real customer or payment data was used.
 - Verified replacement of the previously exposed TOTP factor: Supabase contains one newly created verified factor, and the owner reached the protected dashboard with the replacement authenticator.

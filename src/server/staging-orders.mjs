@@ -2,21 +2,30 @@ import { createHash, createHmac, randomBytes } from 'node:crypto';
 import {
   editableStatuses, initialOrderStatus, jakartaDate, LocalOrderError, paymentMethods, validateOrderDetails,
 } from './order-rules.mjs';
+import { hasStaffPermission } from './staff-roles.mjs';
 
 const hash = (value) => createHash('sha256').update(value).digest();
 const statusAfterPayment = { accept: ['paid', 'accepted'], prepare: ['accepted', 'preparing'], ready: ['preparing', 'ready'], complete: ['ready', 'completed'] };
 const proofJoin = `select o.*, p.object_key, p.media_type, p.created_at as proof_uploaded_at
   from ark_private.orders o left join ark_private.payment_proofs p on p.order_id = o.id`;
 
-function view(row, staff = false) {
+function view(row, staffRole = null) {
   const canEdit = editableStatuses.has(row.status) && !row.verified_at && !row.object_key;
+  const staff = Boolean(staffRole);
   return {
-    order_code: row.order_code, customer_name: row.customer_name, phone: row.phone, fulfillment: row.fulfillment,
+    order_code: row.order_code,
+    customer_name: row.customer_name,
+    phone: staffRole === 'operator' ? null : row.phone,
+    fulfillment: row.fulfillment,
     reservation_name: row.reservation_name, reservation_date: row.reservation_date, reservation_time: row.reservation_time?.slice(0, 5) ?? null,
     party_size: row.party_size, items: row.items, total: row.total_idr, payment_method: row.payment_method,
     status: row.status, created_at: row.created_at, updated_at: row.updated_at, verified_at: row.verified_at,
     has_payment_proof: Boolean(row.object_key), proof_uploaded_at: row.proof_uploaded_at ?? null,
-    ...(staff ? { revision: Number(row.revision), can_edit: canEdit, can_cancel: canEdit && row.status !== 'cancelled' } : {}),
+    ...(staff ? {
+      revision: Number(row.revision),
+      can_edit: canEdit && hasStaffPermission(staffRole, 'orders:edit'),
+      can_cancel: canEdit && row.status !== 'cancelled' && hasStaffPermission(staffRole, 'orders:cancel'),
+    } : {}),
   };
 }
 
@@ -66,8 +75,9 @@ export function createStagingOrderStore(pool, tokenSecret, clock = () => Date.no
 
   async function event(client, row, previous, type, actor = null) {
     await client.query(`insert into ark_private.order_events
-      (order_id, order_revision, event_type, from_status, to_status, staff_user_id) values ($1,$2,$3,$4,$5,$6)`,
-    [row.id, row.revision, type, previous, row.status, actor]);
+      (order_id, order_revision, event_type, from_status, to_status, staff_user_id, staff_role)
+      values ($1,$2,$3,$4,$5,$6,$7)`,
+    [row.id, row.revision, type, previous, row.status, actor?.id ?? null, actor?.role ?? null]);
   }
 
   async function transition(client, row, status, type, actor = null, method = row.payment_method) {
@@ -79,9 +89,33 @@ export function createStagingOrderStore(pool, tokenSecret, clock = () => Date.no
   }
 
   return {
-    async isStaff(userId) {
-      const result = await pool.query('select 1 from ark_private.staff_members where user_id = $1 and active', [userId]);
-      return result.rowCount === 1;
+    async consumeRateLimit(scope, key, limit, windowSeconds) {
+      if (!['checkout', 'status', 'proof', 'login'].includes(scope)
+        || typeof key !== 'string' || !key || !Number.isInteger(limit) || limit < 1
+        || !Number.isInteger(windowSeconds) || windowSeconds < 1) {
+        throw new LocalOrderError('Rate-limit configuration is invalid.', 503);
+      }
+      const keyHash = createHmac('sha256', tokenSecret).update(`ark-rate-v1:${scope}:${key}`).digest();
+      const nowSeconds = Math.floor(clock() / 1000);
+      const windowStart = new Date(Math.floor(nowSeconds / windowSeconds) * windowSeconds * 1000);
+      const { rows: [result] } = await pool.query(`insert into ark_private.request_rate_limits
+        (scope, key_hash, window_start, hits) values ($1,$2,$3,1)
+        on conflict (scope, key_hash, window_start) do update
+        set hits = ark_private.request_rate_limits.hits + 1, updated_at = now()
+        returning hits`, [scope, keyHash, windowStart]);
+      if (result.hits === 1) {
+        void pool.query("delete from ark_private.request_rate_limits where window_start < now() - interval '2 days'")
+          .catch(() => console.error('Old production rate-limit rows could not be cleaned up.'));
+      }
+      if (result.hits > limit) throw new LocalOrderError('Too many requests. Wait and try again.', 429);
+      return { remaining: Math.max(0, limit - result.hits) };
+    },
+
+    async staffMember(userId) {
+      const { rows: [member] } = await pool.query(
+        'select user_id, role from ark_private.staff_members where user_id = $1 and active', [userId],
+      );
+      return member ? { id: member.user_id, role: member.role } : null;
     },
 
     async createOrder(payload, key) {
@@ -146,9 +180,9 @@ export function createStagingOrderStore(pool, tokenSecret, clock = () => Date.no
       });
     },
 
-    async listOrders() {
+    async listOrders(role = 'manager') {
       const { rows } = await pool.query(`${proofJoin} order by o.id desc limit 200`);
-      return rows.map((row) => view(row, true));
+      return rows.map((row) => view(row, role));
     },
 
     async proof(code) {
@@ -199,7 +233,7 @@ export function createStagingOrderStore(pool, tokenSecret, clock = () => Date.no
           requireState(row.status === change[0], 'This order cannot move to that status.');
           updated = await transition(client, row, change[1], `order_${change[1]}`, actor);
         }
-        return { status: updated.status, order: view(detachedKey ? updated : { ...row, ...updated }, true), detachedKey };
+        return { status: updated.status, order: view(detachedKey ? updated : { ...row, ...updated }, actor?.role ?? 'manager'), detachedKey };
       });
     },
   };

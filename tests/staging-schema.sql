@@ -17,6 +17,8 @@ create table storage.buckets (
 
 \ir ../supabase/migrations/20261128193000_staging_orders.sql
 \ir ../supabase/migrations/20261128200000_staging_app_role.sql
+\ir ../supabase/migrations/20261222062745_production_staff_roles.sql
+\ir ../supabase/migrations/20261222063858_production_rate_limits.sql
 
 begin;
 
@@ -42,6 +44,28 @@ begin
      or has_table_privilege('ark_staging_app', 'ark_private.orders', 'DELETE')
      or has_table_privilege('ark_staging_app', 'ark_private.staff_members', 'UPDATE') then
     raise exception 'Staging app role has incorrect database grants';
+  end if;
+
+  if not has_table_privilege('ark_production_app', 'ark_private.orders', 'INSERT')
+     or has_table_privilege('ark_production_app', 'ark_private.orders', 'DELETE')
+     or has_table_privilege('ark_production_app', 'ark_private.staff_members', 'UPDATE') then
+    raise exception 'Production app role has incorrect database grants';
+  end if;
+
+  if not exists (
+    select 1 from information_schema.check_constraints
+    where constraint_schema = 'ark_private' and constraint_name = 'staff_members_role_check'
+  ) then
+    raise exception 'Staff role constraint is missing';
+  end if;
+
+  if not has_table_privilege('ark_production_app', 'ark_private.request_rate_limits', 'INSERT')
+     or has_table_privilege('anon', 'ark_private.request_rate_limits', 'SELECT')
+     or not exists (
+       select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace
+       where n.nspname = 'ark_private' and c.relname = 'request_rate_limits' and c.relrowsecurity
+     ) then
+    raise exception 'Production rate-limit table is not private or usable by the app role';
   end if;
 
   if not exists (

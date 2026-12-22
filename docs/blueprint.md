@@ -1343,7 +1343,7 @@ curl -X POST "$PUBLIC_APPS_SCRIPT_URL" \
 | ARK-F03 | Gallery contains six meaningful, licensed images | Asset manifest + visual review | P0 |
 | ARK-F04 | Every WhatsApp CTA uses owner-approved number and encoded context | Link assertions + mobile tap | P0 |
 | ARK-F05 | Reservation form validates client and server data | Positive/negative integration tests | P0 |
-| ARK-F06 | Successful form submission creates exactly one Sheet row | Correlation ID + Sheet evidence | P0 |
+| ARK-F06 | Successful production submission creates exactly one durable PostgreSQL order/reservation record | Correlation ID, idempotency key, database and browser evidence | P0 |
 | ARK-F07 | Duplicate submission is blocked or idempotently handled | Repeat-submit test | P0 |
 | ARK-F08 | Failed submission never shows a success claim | Network-failure test | P0 |
 | ARK-F09 | Address, hours, map, and contact data are owner approved | Content sign-off | P0 |

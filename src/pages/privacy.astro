@@ -9,20 +9,18 @@ import { site } from '../data/site';
       <p class="eyebrow">Privacy</p>
       <h1 class="display-heading mt-3 text-4xl text-ark-brown md:text-5xl">Reservation privacy policy</h1>
       <p class="mt-6 leading-8 text-stone-700">
-        Ark Coffee &amp; Eatery uses WhatsApp for reservation inquiries. A submitted WhatsApp conversation may contain your name,
-        phone number, preferred date and time, party size, and order details. The local reservation prototype is available only in development,
-        uses synthetic test data in temporary memory, and sends nothing to the café.
+        {__ARK_PRODUCTION__
+          ? 'Ark Coffee & Eatery uses the private ordering application and WhatsApp to handle order and reservation requests. Information is used only to review the request, contact the customer when needed, and operate the manual-transfer workflow.'
+          : 'Ark Coffee & Eatery uses WhatsApp for reservation inquiries. A submitted WhatsApp conversation may contain your name, phone number, preferred date and time, party size, and order details. The local reservation prototype is available only in development, uses synthetic test data in temporary memory, and sends nothing to the café.'}
       </p>
 
       <h2 class="mt-10 text-2xl font-semibold text-ark-brown">What we collect</h2>
       <p class="mt-3 leading-8 text-stone-700">
-        We collect only the reservation and contact information that you choose to send to the café through WhatsApp.
-        The public static website does not store reservation data, accept payment, or verify transfers. No payment gateway is connected.
-        The local cart stores menu item IDs, quantities, and item notes in this browser. When a local demo order is submitted, its customer name,
-        phone number, order and reservation details are saved to a SQLite file on the developer's computer. Admin credentials are stored as a password hash.
-        A local-only order status link grants access to the matching demo order. Synthetic JPEG, PNG, or PDF proof files (maximum 5 MB) are stored
-        outside the public website in the developer's ignored <code>.local/payment-proofs</code> folder and are downloadable only through the local admin login.
-        This development-only order demo must use synthetic details and fake proof files; it sends nothing to the café and does not process or verify money.
+        {__ARK_PRODUCTION__ ? (
+          <>We collect the customer name, phone number, selected menu items and notes, fulfillment choice, and—when applicable—reservation name, date, time, and party size. A private status token is required to reopen an order. Transfer proof may be uploaded as JPEG, PNG, or PDF up to 3 MB and is stored in private Supabase Storage. Order data is stored in private PostgreSQL tables. Only authorized staff with named accounts and two-factor authentication can access the operational dashboard. No payment gateway is connected.</>
+        ) : (
+          <>We collect only the reservation and contact information that you choose to send to the café through WhatsApp. The public static website does not store reservation data, accept payment, or verify transfers. No payment gateway is connected. The local cart stores menu item IDs, quantities, and item notes in this browser. When a local demo order is submitted, its customer name, phone number, order and reservation details are saved to a SQLite file on the developer's computer at <code>.local/orders.sqlite</code>. Admin credentials are stored as a password hash. A local-only order status link grants access to the matching demo order. Synthetic proof files are stored under <code>.local/payment-proofs</code> outside the public website and are downloadable only through the local admin login.</>
+        )}
       </p>
 
       <h2 class="mt-10 text-2xl font-semibold text-ark-brown">How it is used</h2>
@@ -34,9 +32,8 @@ import { site } from '../data/site';
 
       <h2 class="mt-10 text-2xl font-semibold text-ark-brown">Retention and deletion</h2>
       <p class="mt-3 leading-8 text-stone-700">
-        Reservation inquiries are retained for 12 months.         Local demo orders persist across server restarts in the ignored file
-        (<code>.local/orders.sqlite</code>); proof files persist in <code>.local/payment-proofs</code> until the developer deletes them.
-        Do not enter real customer details or upload real payment screenshots in the local demo.
+        Reservation inquiries are retained for 12 months.
+        {!__ARK_PRODUCTION__ && <> Local demo orders and proof files persist until the developer deletes the ignored local data. Do not enter real customer details or upload real payment screenshots in the local demo.</>}
         To request correction or deletion of reservation information,
         contact <a class="underline" href={`mailto:${site.privacyContact}`}>{site.privacyContact}</a>.
       </p>
@@ -44,7 +41,7 @@ import { site } from '../data/site';
       <h2 class="mt-10 text-2xl font-semibold text-ark-brown">Your choices</h2>
       <p class="mt-3 leading-8 text-stone-700">
         For real reservation inquiries, contact the café through WhatsApp; staff review availability and payment proof manually. A reservation is not confirmed
-        until staff confirms it. The local order preview checks reservation availability before its demo payment step, but it is not publicly available.
+        until staff confirms it. {!__ARK_PRODUCTION__ && 'The local order preview checks reservation availability before its demo payment step, but it is not publicly available. '}
         No payment or refund is processed automatically by this website.
       </p>
 

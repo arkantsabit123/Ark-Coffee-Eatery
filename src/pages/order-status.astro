@@ -3,15 +3,17 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { site } from '../data/site';
 ---
 
-<BaseLayout title={`Order status | ${site.name}`} description="Private local order status and receipt preview." robots="noindex, nofollow">
+<BaseLayout title={`Order status | ${site.name}`} description="Private order status and receipt." robots="noindex, nofollow">
   {(__ARK_STAGING__ || import.meta.env.DEV) ? (
     <main id="main-content" tabindex="-1" class="page-shell min-h-screen py-12 md:py-16">
       <div class="mx-auto max-w-3xl">
         <p class="eyebrow">Private order link</p>
         <h1 class="display-heading mt-3 text-4xl text-ark-brown">Order status</h1>
-        <p class="mt-4 leading-7 text-stone-600">This link grants access to the local demo order. Keep it private.</p>
+        <p class="mt-4 leading-7 text-stone-600">This link grants access to the matching order. Keep it private.</p>
         <div class="mt-6 rounded-xl border border-ark-amber/30 bg-ark-amber-light/60 p-4 text-sm leading-6 text-stone-700">
-          Local demo only. Use synthetic customer details and test files. Do not send money; this site does not process or verify real payments.
+          {__ARK_PRODUCTION__
+            ? 'Manual transfers are verified by authorized staff. Uploading a file does not mean payment has been accepted.'
+            : 'Local demo only. Use synthetic customer details and test files. Do not send money; this site does not process or verify real payments.'}
         </div>
         <p data-order-status-message class="mt-6 rounded-xl border border-ark-brown/10 bg-white/80 p-4 text-sm leading-6 text-stone-700" role="status" aria-live="polite">
           Checking the private order link…
@@ -50,16 +52,16 @@ import { site } from '../data/site';
               <div class="mt-3 space-y-2">
                 <label class="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border border-ark-brown/10 bg-white px-3 text-sm">
                   <input type="radio" name="status-payment-method" value="bca" />
-                  <span>Bank transfer — BCA</span>
+                  <span>Bank transfer</span>
                 </label>
-                <label class="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border border-ark-brown/10 bg-white px-3 text-sm">
+                {!__ARK_PRODUCTION__ && <label class="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border border-ark-brown/10 bg-white px-3 text-sm">
                   <input type="radio" name="status-payment-method" value="gopay" />
                   <span>GoPay</span>
-                </label>
-                <label class="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border border-ark-brown/10 bg-white px-3 text-sm">
+                </label>}
+                {!__ARK_PRODUCTION__ && <label class="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border border-ark-brown/10 bg-white px-3 text-sm">
                   <input type="radio" name="status-payment-method" value="cash" />
                   <span>Cash at the café</span>
-                </label>
+                </label>}
               </div>
             </fieldset>
             <div class="mt-4 rounded-xl border border-ark-brown/10 bg-white/70 p-4 text-sm leading-6 text-stone-700" data-status-payment-instructions></div>
@@ -81,15 +83,17 @@ import { site } from '../data/site';
                 type="submit"
                 data-upload-payment-proof
                 class="mt-3 inline-flex min-h-12 items-center justify-center rounded-full bg-ark-brown px-6 py-3 font-semibold text-white"
-              >Upload demo proof</button>
+              >Upload payment proof</button>
               <p class="mt-3 text-xs leading-5 text-stone-600" data-proof-upload-note aria-live="polite"></p>
             </form>
           </section>
 
           <section data-demo-receipt class="mt-6 hidden border-t border-ark-brown/10 pt-5">
-            <h2 class="text-lg font-semibold text-ark-brown">Store receipt — local demo</h2>
+            <h2 class="text-lg font-semibold text-ark-brown">Store receipt{!__ARK_PRODUCTION__ && ' — local demo'}</h2>
             <p class="mt-2 text-sm leading-6 text-stone-600">
-              Payment was marked verified by the local demo admin. This receipt is not evidence that money was received, and no message was sent.
+              {__ARK_PRODUCTION__
+                ? 'An authorized staff member marked the transfer verified. Keep this private order link for status updates.'
+                : 'Payment was marked verified by the local demo admin. This receipt is not evidence that money was received, and no message was sent.'}
             </p>
             <p class="mt-3 text-sm text-stone-700" data-receipt-verified-at></p>
           </section>

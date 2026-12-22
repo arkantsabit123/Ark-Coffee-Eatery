@@ -46,6 +46,7 @@ const orderCode = new URLSearchParams(window.location.search).get('code') ?? '';
 const receiptToken = window.location.hash.slice(1);
 const statusesWithReceipt = new Set(['paid', 'accepted', 'preparing', 'ready', 'completed']);
 let currentOrder: CustomerOrder | null = null;
+let currentPaymentInstructions: string | null = null;
 let refreshTimer: number | undefined;
 let requestInProgress = false;
 
@@ -74,6 +75,21 @@ function statusLabel(status: string): string {
 }
 
 function statusDescription(order: CustomerOrder): string {
+  if (__ARK_PRODUCTION__) {
+    const productionDescriptions: Record<string, string> = {
+      awaiting_availability: 'Staff will check the requested reservation date and time before payment. Do not transfer yet.',
+      reservation_unavailable: 'Staff marked the requested reservation time unavailable. No payment is due.',
+      awaiting_payment: 'Use the manual-transfer instructions below, then upload the matching proof for staff review.',
+      awaiting_verification: 'The proof was uploaded. Authorized staff must verify it manually.',
+      paid: 'Payment was verified. Staff still needs to accept the order.',
+      accepted: 'Staff accepted this order. The next update will show preparation progress.',
+      preparing: 'Your order is being prepared.',
+      ready: 'Your order is ready.',
+      completed: 'Staff marked this order completed.',
+      cancelled: 'Staff cancelled this order.',
+    };
+    return productionDescriptions[order.status] ?? 'Order status is available below.';
+  }
   const descriptions: Record<string, string> = {
     awaiting_availability: 'Staff will check the requested reservation date and time before payment. Do not pay yet.',
     reservation_unavailable: 'Staff marked the requested reservation time unavailable. No payment is due in this local demo.',
@@ -168,7 +184,9 @@ function renderOrder(order: CustomerOrder): void {
     input.disabled = !canChoosePayment || requestInProgress;
   });
   if (paymentInstructions) {
-    const instructions: Record<string, string> = __ARK_STAGING__ ? {
+    const instructions: Record<string, string> = __ARK_PRODUCTION__ ? {
+      bca: currentPaymentInstructions ?? 'Transfer instructions are temporarily unavailable. Do not transfer; contact us on WhatsApp.',
+    } : __ARK_STAGING__ ? {
       bca: 'BCA simulation. Upload a synthetic file to test proof review.',
       gopay: 'GoPay simulation. Upload a synthetic file to test proof review.',
       cash: 'Cash simulation. Staff confirms the test payment from the admin dashboard.',
@@ -185,7 +203,9 @@ function renderOrder(order: CustomerOrder): void {
   if (proofUploadNote) {
     proofUploadNote.textContent = order.has_payment_proof
       ? 'A payment proof has been received and is awaiting staff review.'
-      : 'Files are accessible only to authorized staff. Upload synthetic files only.';
+      : __ARK_PRODUCTION__
+        ? 'Files are private and accessible only to authorized payment staff.'
+        : 'Files are accessible only to authorized staff. Upload synthetic files only.';
   }
   receiptSection?.classList.toggle('hidden', !statusesWithReceipt.has(order.status));
   if (receiptVerifiedAt) {
@@ -207,7 +227,9 @@ async function requestApi<T>(path: string, init: RequestInit = {}): Promise<T> {
       },
     });
   } catch {
-    throw new Error('Local order service is unavailable. Start npm run dev:order-api in another terminal.');
+    throw new Error(__ARK_PRODUCTION__
+      ? 'Ordering is temporarily unavailable. Please contact us on WhatsApp.'
+      : 'Local order service is unavailable. Start npm run dev:order-api in another terminal.');
   }
   let body: unknown;
   try {
@@ -227,12 +249,13 @@ async function requestApi<T>(path: string, init: RequestInit = {}): Promise<T> {
 async function refreshOrderStatus(): Promise<void> {
   if (!orderCode || !receiptToken || requestInProgress) return;
   try {
-    const result = await requestApi<{ status: string; order: CustomerOrder }>(
+    const result = await requestApi<{ status: string; order: CustomerOrder; paymentInstructions?: string | null }>(
       `/api/orders/${encodeURIComponent(orderCode)}/status`,
     );
     if (!result.order || result.order.order_code !== orderCode || result.order.status !== result.status) {
       throw new Error('The local order service returned an invalid order status.');
     }
+    currentPaymentInstructions = result.paymentInstructions ?? null;
     renderOrder(result.order);
     showMessage(`Updated: ${statusLabel(result.status)}.`);
   } catch (error) {

@@ -1,5 +1,6 @@
 import { createServerClient, parseCookieHeader } from '@supabase/ssr';
 import { LocalOrderError } from './order-rules.mjs';
+import { hasStaffPermission, publicPermissionsForRole } from './staff-roles.mjs';
 
 const noAccess = () => new LocalOrderError('Staff access is required.', 403);
 
@@ -8,8 +9,15 @@ export function createStagingAuth(client, store) {
     const { data, error } = await client.auth.getClaims();
     const claims = data?.claims;
     if (error || typeof claims?.sub !== 'string') throw new LocalOrderError('Admin login required.', 401);
-    if (!await store.isStaff(claims.sub)) throw noAccess();
-    return { id: claims.sub, username: claims.email ?? 'Staging staff', mfaRequired: claims.aal !== 'aal2' };
+    const member = await store.staffMember(claims.sub);
+    if (!member) throw noAccess();
+    return {
+      id: claims.sub,
+      username: claims.email ?? 'Staff',
+      role: member.role,
+      permissions: publicPermissionsForRole(member.role),
+      mfaRequired: claims.aal !== 'aal2',
+    };
   }
 
   return {
@@ -20,16 +28,17 @@ export function createStagingAuth(client, store) {
       }
       const { data, error } = await client.auth.signInWithPassword({ email, password });
       if (error || !data?.user) throw new LocalOrderError('Could not sign in with these credentials.', error?.status === 429 ? 429 : 401);
-      if (!await store.isStaff(data.user.id)) {
+      if (!await store.staffMember(data.user.id)) {
         await client.auth.signOut({ scope: 'local' });
         throw noAccess();
       }
       return identity();
     },
     identity,
-    async requireStaff() {
+    async requireStaff(permission) {
       const user = await identity();
       if (user.mfaRequired) throw new LocalOrderError('Two-factor verification is required.', 403);
+      if (permission && !hasStaffPermission(user.role, permission)) throw noAccess();
       return user;
     },
     async factor() {

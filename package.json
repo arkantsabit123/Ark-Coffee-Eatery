@@ -12,6 +12,7 @@
     "build": "astro build",
     "build:staging": "astro build --config astro.staging.config.mjs",
     "build:staging:netlify": "astro build --config astro.staging-netlify.config.mjs",
+    "build:production:netlify": "astro build --config astro.production-netlify.config.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "test": "node --test",
@@ -33,6 +34,7 @@
   },
   "overrides": {
     "picomatch": "4.0.7",
-    "path-to-regexp": "6.3.0"
+    "path-to-regexp": "6.3.0",
+    "tar": "8.1.12"
   }
 }

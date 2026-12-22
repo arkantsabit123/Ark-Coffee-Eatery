@@ -7,7 +7,12 @@ export default defineConfig({
   output: 'static',
   vite: {
     plugins: [tailwindcss()],
-    define: { __ARK_STAGING__: 'false', __ARK_NETLIFY_STAGE__: 'null' },
+    define: {
+      __ARK_STAGING__: 'false',
+      __ARK_PRODUCTION__: 'false',
+      __ARK_NETLIFY_STAGE__: 'null',
+      __ARK_NETLIFY_PRODUCTION__: 'null',
+    },
     server: {
       proxy: {
         '/api': {

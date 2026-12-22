@@ -17,7 +17,12 @@ export function stagingAstroConfig(adapter, outDir, netlifyStage = null) {
     }],
     vite: {
       plugins: [tailwindcss()],
-      define: { __ARK_STAGING__: 'true', __ARK_NETLIFY_STAGE__: JSON.stringify(netlifyStage) },
+      define: {
+        __ARK_STAGING__: 'true',
+        __ARK_PRODUCTION__: 'false',
+        __ARK_NETLIFY_STAGE__: JSON.stringify(netlifyStage),
+        __ARK_NETLIFY_PRODUCTION__: 'null',
+      },
       server: { strictPort: true },
     },
   });

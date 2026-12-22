@@ -3,15 +3,16 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { site } from '../data/site';
 ---
 
-<BaseLayout title={`Local order admin | ${site.name}`} description="Local-only order management preview." robots="noindex, nofollow">
+<BaseLayout title={`Order admin | ${site.name}`} description="Private staff order management." robots="noindex, nofollow">
   {(__ARK_STAGING__ || import.meta.env.DEV) ? (
     <main class="page-shell min-h-screen py-12 md:py-16">
       <div class="mx-auto max-w-4xl">
-        <p class="eyebrow">{__ARK_STAGING__ ? 'Private staging' : 'Development only'}</p>
+        <p class="eyebrow">{__ARK_PRODUCTION__ ? 'Private staff portal' : __ARK_STAGING__ ? 'Private staging' : 'Development only'}</p>
         <h1 class="display-heading mt-3 text-4xl text-ark-brown">Order administration</h1>
         <p class="mt-4 max-w-2xl leading-7 text-stone-600">
-          Local demo orders only. Review reservation availability first, review uploaded proof, then explicitly accept and advance paid orders.
-          Proof files are private. Do not send money or use this dashboard for real transactions.
+          {__ARK_PRODUCTION__
+            ? 'Review reservation availability first, verify uploaded transfer proof, then explicitly accept and advance paid orders. Every action is attributed to your named account.'
+            : 'Local demo orders only. Review reservation availability first, review uploaded proof, then explicitly accept and advance paid orders. Proof files are private. Do not send money or use this dashboard for real transactions.'}
         </p>
 
         <p
@@ -133,7 +134,7 @@ import { site } from '../data/site';
           </label>
           <div data-admin-orders class="mt-5 grid gap-4"></div>
           <p data-admin-empty class="mt-5 hidden rounded-xl border border-ark-brown/10 bg-white/70 p-5 text-sm text-stone-600">
-            No local orders in this view.
+            No orders in this view.
           </p>
           <dialog data-edit-order-dialog aria-labelledby="edit-order-title" class="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-2xl bg-ark-cream p-5 text-ark-ink backdrop:bg-black/40 md:p-8">
             <h2 id="edit-order-title" class="text-xl font-semibold">Edit order</h2>

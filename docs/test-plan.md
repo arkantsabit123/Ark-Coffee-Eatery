@@ -1,5 +1,13 @@
 # Test Plan v2.0 — Ark Coffee & Eatery
 
+## 2026-12-22 production-path local preflight
+- Owner-approved target: GitHub Pages marketing site linking to a separate Netlify transactional application backed by a separate Supabase project; manual transfer only; no gateway or transaction-fee service.
+- `npm.cmd run check`: pass, 63 files and zero diagnostics. `npm.cmd run build`: pass, five static pages. `npm.cmd run build:production:netlify`: pass, Netlify SSR function generated.
+- `npm.cmd test`: 44 tests, 39 pass, zero fail, five skipped. Skips are the explicit production-artifact run plus mutually conditional Netlify/PostgreSQL scenarios. The production artifact was then rebuilt and invoked separately: 1/1 passed, including production copy and controlled 503 fallback with no credentials.
+- New local coverage verifies canonical Netlify Production hostname pinning, staging-project and owner-login rejection, required TLS/manual-transfer configuration, private-token-only transfer instructions, manual-transfer-only requests, per-action staff roles, and durable-rate-limit API behavior.
+- Dependency audit initially found one critical and one high transitive issue. Compatible updates and a pinned `tar` 8.1.12 override removed critical/high findings. Fourteen moderate Astro/Netlify toolchain findings remain; audit proposes breaking downgrades, so no forced fix was applied.
+- NOT RUN: both new SQL migrations against disposable PostgreSQL; this workstation has no `psql` and no test database URL. No managed Supabase or Netlify production mutation, deployment, real account detail, message or payment occurred.
+
 **Status:** UPDATED IMPLEMENTATION TEST PLAN. A loopback-only, in-memory reservation simulator and a loopback-only SQLite order/admin preview are available for synthetic local tests. Production payment, backend, staging, and deployed-browser scenarios remain unexecuted.
 
 ## 2026-11-28 local admin edit and cancellation verification

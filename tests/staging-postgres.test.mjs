@@ -61,7 +61,7 @@ test('staging reservation API enforces MFA, private proof, and cancelled order e
   const fixtureOwner = testPool(t, { options: '' });
   const id = randomUUID();
   await fixtureOwner.query('insert into auth.users (id) values ($1)', [id]);
-  await fixtureOwner.query('insert into ark_private.staff_members (user_id) values ($1)', [id]);
+  await fixtureOwner.query("insert into ark_private.staff_members (user_id, role) values ($1, 'manager')", [id]);
   const store = createStagingOrderStore(pool, randomBytes(32), () => Date.parse('2026-11-28T10:00:00+07:00'));
   const origin = 'http://127.0.0.1:4322';
   const files = new Map();

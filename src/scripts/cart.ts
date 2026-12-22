@@ -118,7 +118,9 @@ async function requestLocalApi<T>(path: string, init: RequestInit = {}): Promise
       headers,
     });
   } catch {
-    throw new Error('Local order service is unavailable. Start npm run dev:order-api in another terminal.');
+    throw new Error(__ARK_PRODUCTION__
+      ? 'Ordering is temporarily unavailable. Please contact us on WhatsApp.'
+      : 'Local order service is unavailable. Start npm run dev:order-api in another terminal.');
   }
 
   let body: unknown;
@@ -285,12 +287,16 @@ function updateCheckoutState(): void {
     } else if (orderSubmitting) {
       validationElement.textContent = 'Saving your order locally...';
     } else if (count === 0) {
-      validationElement.textContent = 'Add at least one menu item to continue. This is a local demo.';
+      validationElement.textContent = __ARK_PRODUCTION__
+        ? 'Add at least one menu item to continue.'
+        : 'Add at least one menu item to continue. This is a local demo.';
     } else if (isReservation && subtotal < reservationPolicy.minimumOrderTotal) {
       const remaining = reservationPolicy.minimumOrderTotal - subtotal;
-      validationElement.textContent = `Add ${formatMenuPrice(remaining)} more to meet the reservation minimum. This is a local demo.`;
+      validationElement.textContent = `Add ${formatMenuPrice(remaining)} more to meet the reservation minimum.${__ARK_PRODUCTION__ ? '' : ' This is a local demo.'}`;
     } else {
-      validationElement.textContent = 'Your order is ready for review. No real booking or payment will be made.';
+      validationElement.textContent = __ARK_PRODUCTION__
+        ? 'Your order is ready. Reservations remain requests until staff confirms availability.'
+        : 'Your order is ready for review. No real booking or payment will be made.';
     }
   }
 }

@@ -3,6 +3,7 @@ import test from 'node:test';
 import { createStagingApi } from '../src/server/staging-api.mjs';
 import { createStagingAuth } from '../src/server/staging-auth.mjs';
 import { stagingRuntime } from '../src/server/staging-runtime.mjs';
+import { LocalOrderError } from '../src/server/order-rules.mjs';
 
 const origin = 'http://127.0.0.1:4322';
 const code = 'ARK-STAGING-12345';
@@ -13,6 +14,7 @@ const png = Buffer.from('89504e470d0a1a0a', 'hex');
 function fixture() {
   let claims;
   let active = true;
+  let role = 'manager';
   let enrolled = false;
   const written = new Map();
   const client = { auth: {
@@ -39,11 +41,12 @@ function fixture() {
     },
   } };
   const store = {
-    isStaff: async (id) => active && id === userId,
-    listOrders: async () => [{ order_code: code }],
+    staffMember: async (id) => active && id === userId ? { id, role } : null,
+    listOrders: async (requestedRole) => [{ order_code: code, phone: requestedRole === 'operator' ? null : '6280000000000' }],
     customerStatus: async (orderCode, receiptToken) => ({ orderCode, receiptToken }),
     attachProof: async (_code, _token, proof, upload) => { await upload(); return { key: proof.key }; },
     proof: async () => ({ key: [...written.keys()][0] }),
+    staffAction: async (_code, action, _body, actor) => ({ status: action, actor }),
   };
   const storage = { upload: async (proof) => written.set(proof.key, proof.bytes), download: async (key) => written.get(key) };
   const api = createStagingApi({ origin, store, storage, authForRequest: () => createStagingAuth(client, store) });
@@ -53,7 +56,7 @@ function fixture() {
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     }) });
   }
-  return { request, removeStaff: () => { active = false; } };
+  return { request, removeStaff: () => { active = false; }, setRole: (value) => { role = value; } };
 }
 
 test('staging admin endpoints require staff membership and verified MFA', async () => {
@@ -81,6 +84,29 @@ test('staging admin endpoints require staff membership and verified MFA', async 
   assert.equal((await request('admin/orders')).status, 403);
 });
 
+test('staging API enforces least-privilege staff roles for every order action', async () => {
+  const { request, setRole } = fixture();
+  await request('admin/login', { method: 'POST', body: { username: 'staff@example.test', password: 'synthetic' } });
+  await request('admin/mfa/verify', { method: 'POST', body: { factorId: userId, code: '123456' } });
+
+  setRole('cashier');
+  assert.equal((await request(`admin/orders/${code}/verify`, { method: 'POST' })).status, 200);
+  assert.equal((await request(`admin/orders/${code}/availability`, { method: 'POST', body: { available: true } })).status, 403);
+  assert.equal((await request(`admin/orders/${code}/prepare`, { method: 'POST' })).status, 403);
+
+  setRole('operator');
+  const operatorList = await request('admin/orders');
+  assert.equal(operatorList.status, 200);
+  assert.equal((await operatorList.json()).orders[0].phone, null);
+  assert.equal((await request(`admin/orders/${code}/prepare`, { method: 'POST' })).status, 200);
+  assert.equal((await request(`admin/orders/${code}/verify`, { method: 'POST' })).status, 403);
+  assert.equal((await request(`admin/orders/${code}/proof`)).status, 403);
+
+  setRole('manager');
+  assert.equal((await request(`admin/orders/${code}/availability`, { method: 'POST', body: { available: true } })).status, 200);
+  assert.equal((await request(`admin/orders/${code}/cancel`, { method: 'POST', body: { expectedRevision: 1 } })).status, 200);
+});
+
 test('staging API protects the status link and proof routes and blocks wrong origins', async () => {
   const { request } = fixture();
   assert.equal((await request('admin/login', { method: 'POST', headers: { Origin: 'https://example.test' } })).status, 403);
@@ -96,6 +122,78 @@ test('staging API protects the status link and proof routes and blocks wrong ori
   assert.equal(download.status, 200);
   assert.match(download.headers.get('content-disposition'), /^attachment/);
   assert.deepEqual(Buffer.from(await download.arrayBuffer()), png);
+});
+
+test('production status reveals configured transfer instructions only through the private order token', async () => {
+  const { request: stagingRequest } = fixture();
+  assert.equal((await stagingRequest(`orders/${code}/status`)).status, 404);
+
+  const store = {
+    customerStatus: async () => ({ status: 'awaiting_payment', order: { order_code: code, payment_method: 'bca' } }),
+  };
+  const api = createStagingApi({
+    store,
+    storage: {},
+    authForRequest: () => ({}),
+    origin,
+    mode: 'production',
+    allowedPaymentMethods: new Set(['bca']),
+    paymentInstructions: 'Bank transfer: configured privately.',
+  });
+  const response = await api({
+    params: { route: `orders/${code}/status` },
+    request: new Request(`${origin}/api/orders/${code}/status`, { headers: { Authorization: `Bearer ${token}` } }),
+  });
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).paymentInstructions, 'Bank transfer: configured privately.');
+  const unsupported = await api({
+    params: { route: `orders/${code}/payment-method` },
+    request: new Request(`${origin}/api/orders/${code}/payment-method`, {
+      method: 'PATCH',
+      headers: { Origin: origin, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ paymentMethod: 'cash' }),
+    }),
+  });
+  assert.equal(unsupported.status, 400);
+
+  const waitingApi = createStagingApi({
+    store: { customerStatus: async () => ({ status: 'awaiting_availability', order: { order_code: code, payment_method: 'bca' } }) },
+    storage: {}, authForRequest: () => ({}), origin, mode: 'production',
+    paymentInstructions: 'Must remain hidden.', allowedPaymentMethods: new Set(['bca']),
+  });
+  const waiting = await waitingApi({
+    params: { route: `orders/${code}/status` },
+    request: new Request(`${origin}/api/orders/${code}/status`, { headers: { Authorization: `Bearer ${token}` } }),
+  });
+  assert.equal((await waiting.json()).paymentInstructions, null);
+});
+
+test('production public routes fail closed when the durable rate limit is exceeded', async () => {
+  let hits = 0;
+  const api = createStagingApi({
+    store: { customerStatus: async () => ({ status: 'awaiting_payment', order: { order_code: code } }) },
+    storage: {},
+    authForRequest: () => ({}),
+    origin,
+    mode: 'production',
+    rateLimit: async (scope, key, maximum, seconds) => {
+      assert.equal(scope, 'status');
+      assert.equal(key, '203.0.113.10');
+      assert.equal(maximum, 120);
+      assert.equal(seconds, 600);
+      hits += 1;
+      if (hits > 1) throw new LocalOrderError('Too many requests. Wait and try again.', 429);
+    },
+  });
+  const call = () => api({
+    clientAddress: '203.0.113.10',
+    params: { route: `orders/${code}/status` },
+    request: new Request(`${origin}/api/orders/${code}/status`, { headers: { Authorization: `Bearer ${token}` } }),
+  });
+  assert.equal((await call()).status, 200);
+  const blocked = await call();
+  assert.equal(blocked.status, 429);
+  assert.match((await blocked.json()).error, /Too many requests/);
 });
 
 test('staging runtime rejects production config, missing secrets and hosted services in local development', () => {

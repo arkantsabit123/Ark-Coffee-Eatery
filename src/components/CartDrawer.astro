@@ -11,7 +11,7 @@ import { formatMenuPrice } from '../data/menu';
   <div class="flex h-full flex-col">
     <header class="flex items-center justify-between border-b border-ark-brown/10 px-5 py-4">
       <div>
-        <p class="eyebrow">Local demo</p>
+        <p class="eyebrow">{__ARK_PRODUCTION__ ? 'Online ordering' : 'Local demo'}</p>
         <h2 id="cart-title" class="display-heading mt-1 text-2xl text-ark-brown">Your cart</h2>
       </div>
       <button
@@ -151,7 +151,9 @@ import { formatMenuPrice } from '../data/menu';
 
         <p class="mt-4 text-sm leading-6 text-stone-600" data-cart-validation aria-live="polite">
           Add at least {formatMenuPrice(reservationPolicy.minimumOrderTotal)} of menu items to complete a reservation.
-          This is a local demo. No real booking or payment will be made.
+          {__ARK_PRODUCTION__
+            ? 'Reservations are requests until staff confirms availability and verifies the manual transfer.'
+            : 'This is a local demo. No real booking or payment will be made.'}
         </p>
         <button
           type="submit"
@@ -164,19 +166,21 @@ import { formatMenuPrice } from '../data/menu';
       </form>
 
       <section data-order-created-step class="hidden" aria-labelledby="order-created-title">
-        <p class="eyebrow">Local order</p>
+        <p class="eyebrow">{__ARK_PRODUCTION__ ? 'Order received' : 'Local order'}</p>
         <h3 id="order-created-title" class="display-heading mt-1 text-2xl text-ark-brown">Your order is saved</h3>
         <div class="mt-4 rounded-xl border border-ark-amber/30 bg-ark-amber-light/60 p-4 text-sm leading-6 text-stone-700">
-          Local demo only. Do not send money or use real customer details. Payment, availability, and order acceptance are not real.
+          {__ARK_PRODUCTION__
+            ? 'Save the private status link below. For reservations, do not transfer until staff marks the requested slot available.'
+            : 'Local demo only. Do not send money or use real customer details. Payment, availability, and order acceptance are not real.'}
         </div>
         <div class="mt-4 rounded-xl border border-ark-brown/10 bg-white/70 p-4">
           <p class="text-xs font-semibold uppercase tracking-wide text-stone-600">Order code</p>
           <p class="mt-1 font-mono text-lg font-bold text-ark-brown" data-order-code>—</p>
-          <p class="mt-1 text-xs leading-5 text-stone-600">This code uniquely identifies the local demo order.</p>
+          <p class="mt-1 text-xs leading-5 text-stone-600">This code uniquely identifies your order.</p>
         </div>
         <div class="mt-4 rounded-xl border border-ark-brown/10 bg-white/70 p-4">
           <h4 class="text-sm font-semibold text-ark-brown">Private order status link</h4>
-          <p class="mt-2 text-sm leading-6 text-stone-600">Save this link to return to payment, see staff updates, and open the demo receipt.</p>
+          <p class="mt-2 text-sm leading-6 text-stone-600">Save this link to return to payment, see staff updates, and open the receipt.</p>
           <a
             class="mt-3 block break-all text-sm font-semibold text-ark-brown underline"
             data-order-status-link

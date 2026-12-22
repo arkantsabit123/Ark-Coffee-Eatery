@@ -44,8 +44,8 @@ Requirement IDs traced to implementation, code check/build/test pass, real brows
 | FACT-02 | Website domain, Instagram, email, and privacy contact | Business owner | PARTIAL — GitHub Pages URL live; Instagram and email approved; custom domain optional |
 | FACT-03 | Menu names/prices/ingredients and authentic image rights | Business owner | APPROVED — owner confirmed current JPG photo assets are theirs and approved their use on 2026-11-18; keep this record |
 | FACT-04 | Testimonials, rating and customer-count proof | Business owner | OMITTED — no proof supplied |
-| TECH-01 | Hosting and reservation handling | Technical owner | GitHub Pages remains static. A protected Netlify draft is active with TLS-verified Supabase staging credentials; production host, database, admin access, and payment API remain undecided/inactive |
-| TECH-03 | QRIS for online orders | Business + technical owner | DEFERRED by owner on 2026-11-28 pending internal and merchant/provider verification. Evaluate GoPay Merchant first and direct BCA later. Confirm payout account, online API eligibility, fees, and settlement terms before integration. This is outside the current local demo scope. |
+| TECH-01 | Hosting and reservation handling | Technical owner | APPROVED FOR IMPLEMENTATION on 2026-12-22 — GitHub Pages remains public marketing; a separate Netlify transactional app will use a separate Supabase production project. Production infrastructure is not created or verified. |
+| TECH-03 | Online payment | Business + technical owner | CLOSED FOR CURRENT SCOPE on 2026-12-22 — use manual transfer only; no payment gateway or transaction-fee service. Real receiving account details still require private owner configuration before release. |
 | TECH-02 | Astro/Tailwind/Node version and support review | Project request / technical owner | ACCEPTED for local implementation in ADR-005; revalidate before release |
 | OPS-01 | Data retention, deletion, abuse monitoring and alert owner | Business + technical owner | PARTIAL — 12-month retention and privacy contact approved; formal deletion workflow and staff assignment remain pending |
 
