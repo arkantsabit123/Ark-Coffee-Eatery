@@ -6,7 +6,7 @@
 |---|---|---|---|
 | ARK-F01–F04, F09 | `src/pages/index.astro`, `src/data/*`, public assets | Exact production SHA smoke | Implemented static |
 | ARK-F05–F08 | `src/server/order-rules.mjs`, `/api/reservations`, transactional API/store, checkout UI | Hosted production failure/retry and no-false-success E2E | Implemented locally |
-| ARK-F06–F07 | `src/server/staging-orders.mjs`, PostgreSQL migrations | Production database, exact-once hosted replay/concurrency evidence | Managed staging verified |
+| ARK-F06–F07 | `src/server/staging-orders.mjs`, PostgreSQL migrations | Exact-once hosted replay/concurrency evidence | Production schema verified |
 | ARK-F11–F18 | transactional API/store, status/admin pages, private Storage | Role E2E, reservation negative paths, cleanup and rollback | In progress |
 | ARK-N01 | Astro UI and `src/styles/global.css` | axe, screen reader and 200% zoom evidence | Open |
 | ARK-N02 | `BaseLayout.astro`, sitemap, robots, OG asset | Transactional noindex and production URL inspection | Partial |
@@ -29,5 +29,5 @@
 - Named people and email addresses for each staff role; credentials and TOTP remain private.
 - Receiving bank/e-wallet details entered directly into protected server configuration.
 - Named refund approver, deletion owner and operational alert recipient.
-- Confirmation of the Supabase organization and its quoted $0 project cost before Production is created. The Free Netlify site `ark-coffee-eatery-order` (ID `7c212e2b-7366-4e9e-8642-ffbb27aa43d6`) is created but unpublished.
+- Private Production database login/CA, Supabase secret key and status secret entered directly into Netlify. The Free Netlify site `ark-coffee-eatery-order` and Supabase ref `mhpqguiybubdlcepczop` exist but the application remains unpublished.
 - Explicit deployment and production smoke-test authorization.

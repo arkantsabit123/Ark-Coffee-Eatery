@@ -5,6 +5,7 @@
 ## Production resource boundary
 - Public marketing: `https://arkantsabit123.github.io/Ark-Coffee-Eatery/`.
 - Transactional Production resource: `https://ark-coffee-eatery-order.netlify.app` (Free plan, currently unpublished).
+- Production database/Auth/Storage: Supabase ref `mhpqguiybubdlcepczop` in Singapore (Free plan).
 - Staging remains separate: Netlify `ark-coffee-eatery-staging` and Supabase ref `vdvipvwahlmjmdohnzre`.
 - Never promote staging in place or reuse its database, Auth users, Storage objects, application password, CA bundle, status secret, or server key in Production.
 

@@ -1,6 +1,6 @@
 # Ark Coffee & Eatery — Documentation System v2.0
 
-**Status:** PRODUCTION_INFRASTRUCTURE_IN_PROGRESS; **not production verified**. GitHub Pages is live. Managed staging now includes the production role, durable rate-limit and private-proof-bucket migrations with clean rollback assertions. The separate Free Netlify Production resource exists but is unpublished; Supabase Production, private credentials, named staff, transfer details, hosted reservation E2E, backup/restore and rollback evidence remain open. **Date:** 2026-12-22. **Audience:** developers, designers, content owners, and AI coding agents.
+**Status:** PRODUCTION_INFRASTRUCTURE_IN_PROGRESS; **not production verified**. GitHub Pages is live. The separate Free Netlify Production resource and isolated Supabase Production project now exist; the managed Production schema, RLS, least-privilege role and private proof bucket passed rollback assertions. Netlify remains unpublished because private credentials, named staff, transfer details, hosted reservation E2E, backup/restore and rollback evidence remain open. **Date:** 2026-12-22. **Audience:** developers, designers, content owners, and AI coding agents.
 
 ## Purpose and source
 This documentation package upgrades the six user-supplied v1 Markdown files, preserving their full legacy details and adding **normative v2 amendments**. The amendments are engineering recommendations and must not be confused with validated facts or running code.
