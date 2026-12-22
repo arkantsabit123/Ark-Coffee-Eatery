@@ -71,6 +71,17 @@ export function createStagingApi({
       if (!['GET', 'HEAD'].includes(method) && request.headers.get('origin') !== origin) fail('Origin is not allowed.', 403);
       const parts = (params.route ?? '').split('/').filter(Boolean);
       if (method === 'GET' && parts.join('/') === 'health') return reply({ status: 'ok', mode });
+      if (parts[0] === 'reservations' && parts.length === 1 && method === 'POST') {
+        await limit('checkout', 10, 600);
+        const payload = await jsonBody(request);
+        if (payload.fulfillment !== undefined && payload.fulfillment !== 'reservation') {
+          fail('Reservation requests must use reservation fulfillment.');
+        }
+        payload.fulfillment = 'reservation';
+        if (allowedPaymentMethods && !allowedPaymentMethods.has(payload.paymentMethod)) fail('Choose a supported payment method.');
+        const { created, ...result } = await store.createOrder(payload, request.headers.get('idempotency-key'));
+        return reply(result, created ? 201 : 200);
+      }
       if (parts[0] === 'orders') {
         if (parts.length === 1 && method === 'POST') {
           await limit('checkout', 10, 600);

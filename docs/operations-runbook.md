@@ -1,6 +1,12 @@
 # Operations Runbook v2.0 — Ark Coffee & Eatery
 
-**Status:** UPDATED PROCEDURES; static site plus local-only reservation and order prototypes. Production owner assignment and backend ownership remain pending.
+**Status:** UPDATED PROCEDURES; GitHub Pages is live, the separate Netlify Production resource is unpublished, and production owner assignment remains pending.
+
+## Production resource boundary
+- Public marketing: `https://arkantsabit123.github.io/Ark-Coffee-Eatery/`.
+- Transactional Production resource: `https://ark-coffee-eatery-order.netlify.app` (Free plan, currently unpublished).
+- Staging remains separate: Netlify `ark-coffee-eatery-staging` and Supabase ref `vdvipvwahlmjmdohnzre`.
+- Never promote staging in place or reuse its database, Auth users, Storage objects, application password, CA bundle, status secret, or server key in Production.
 
 ## 2026-11-18 implementation update
 - Approved address: Jl. Boulevard Palem Raya No.38, Lippo Karawaci, Tangerang.
@@ -33,7 +39,14 @@
 5. Update menu availability only through approved content workflow; re-run smoke test.
 
 ## Incident playbooks
-**Local simulator fails:** reproduce with synthetic data -> inspect the relevant terminal output -> restart the API if needed (reservation demo records clear; SQLite orders persist) -> retest. **Production submissions fail:** no production API is active; define a runbook when a host is approved. **PII exposure:** restrict access immediately, rotate credentials, assess scope, notify responsible owner and follow applicable privacy procedures.
+**Local simulator fails:** reproduce with synthetic data -> inspect the relevant terminal output -> restart the API if needed (reservation demo records clear; SQLite orders persist) -> retest. **Production submissions fail:** confirm `/api/health`; stop transactional submissions, keep the public WhatsApp fallback available, inspect Netlify function and Supabase health without logging PII, then restore the last known-good Netlify deploy. **PII exposure:** restrict access immediately, rotate database/Auth/Storage/status credentials, assess scope, notify the responsible owner, and follow the approved privacy procedure.
+
+## Free-plan backup and rollback procedure
+1. Before each release, create an encrypted off-site logical database export with `supabase db dump`; never commit it or place it in the workspace.
+2. Export private proof objects separately because database backups contain Storage metadata, not object contents.
+3. Restore both database and proof objects into an isolated disposable project, then compare schema, row counts and synthetic status access before declaring backup evidence valid.
+4. Netlify rollback republishes the last known-good deploy. Database migrations must be backward compatible; a deploy rollback does not reverse schema changes.
+5. Free Supabase projects do not provide the paid daily-backup/PITR guarantee. If a verified manual export and restore drill cannot be maintained, Production is blocked despite a successful application deploy.
 
 ## Data governance
 - Production reservation database sharing must be restricted to admin, manager, and owner accounts.

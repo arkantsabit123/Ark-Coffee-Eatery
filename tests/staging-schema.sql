@@ -19,6 +19,7 @@ create table storage.buckets (
 \ir ../supabase/migrations/20261128200000_staging_app_role.sql
 \ir ../supabase/migrations/20261222062745_production_staff_roles.sql
 \ir ../supabase/migrations/20261222063858_production_rate_limits.sql
+\ir ../supabase/migrations/20261222091206_ensure_private_proof_bucket.sql
 
 begin;
 
@@ -70,7 +71,8 @@ begin
 
   if not exists (
     select 1 from storage.buckets
-    where id = 'ark-payment-proofs' and not public and file_size_limit = 5242880
+    where id = 'ark-payment-proofs' and not public and file_size_limit = 3145728
+      and allowed_mime_types @> array['image/jpeg', 'image/png', 'application/pdf']
   ) then
     raise exception 'Private proof bucket configuration is missing';
   end if;

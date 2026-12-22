@@ -488,12 +488,13 @@ reservationForm?.addEventListener('submit', (event) => {
   if (__ARK_STAGING__ && checkoutAttempt?.body !== body) {
     checkoutAttempt = { body, key: crypto.randomUUID() };
   }
+  const checkoutPath = fulfillment === 'reservation' ? '/api/reservations' : '/api/orders';
   void requestLocalApi<{
     orderCode: string;
     receiptToken: string;
     status: string;
     order: LocalOrder;
-  }>('/api/orders', {
+  }>(checkoutPath, {
     method: 'POST', body,
     headers: __ARK_STAGING__ && checkoutAttempt ? { 'Idempotency-Key': checkoutAttempt.key } : {},
   }).then((result) => {

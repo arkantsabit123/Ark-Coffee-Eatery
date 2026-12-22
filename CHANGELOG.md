@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Added the same-origin `/api/reservations` production contract backed by the canonical validated, idempotent PostgreSQL order store.
+- Routed reservation checkout through the dedicated endpoint while retaining one source of truth for order and reservation lifecycle rules.
+- Applied the production role and durable rate-limit migrations to managed staging, restored the private 3 MiB proof bucket through an idempotent migration, and recorded successful grant/RLS/rollback assertions.
+- Created the separate unpublished Netlify Free Production resource `ark-coffee-eatery-order`; no Production deployment or secrets were added.
+
 ## Unreleased — production transaction hardening
 - Recorded the owner-approved GitHub Pages → Netlify transactional app → separate Supabase production topology with manual transfer only, free plans only, and no payment gateway or transaction-fee service.
 - Added least-privilege Owner, Manager, Cashier and Operator permissions enforced on every staff order action, with role snapshots in audit events and role-aware dashboard controls.

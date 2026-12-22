@@ -17,6 +17,7 @@ function fixture() {
   let role = 'manager';
   let enrolled = false;
   const written = new Map();
+  const created = [];
   const client = { auth: {
     getClaims: async () => ({ data: claims ? { claims } : null, error: null }),
     signInWithPassword: async () => {
@@ -47,6 +48,10 @@ function fixture() {
     attachProof: async (_code, _token, proof, upload) => { await upload(); return { key: proof.key }; },
     proof: async () => ({ key: [...written.keys()][0] }),
     staffAction: async (_code, action, _body, actor) => ({ status: action, actor }),
+    createOrder: async (payload, key) => {
+      created.push({ payload, key });
+      return { created: true, orderCode: code, receiptToken: token, status: 'awaiting_availability', order: { order_code: code } };
+    },
   };
   const storage = { upload: async (proof) => written.set(proof.key, proof.bytes), download: async (key) => written.get(key) };
   const api = createStagingApi({ origin, store, storage, authForRequest: () => createStagingAuth(client, store) });
@@ -56,8 +61,25 @@ function fixture() {
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     }) });
   }
-  return { request, removeStaff: () => { active = false; }, setRole: (value) => { role = value; } };
+  return { request, created, removeStaff: () => { active = false; }, setRole: (value) => { role = value; } };
 }
+
+test('reservation endpoint forces the canonical reservation flow and preserves idempotency', async () => {
+  const { request, created } = fixture();
+  const key = 'R'.repeat(32);
+  const body = { name: 'Synthetic Guest', phone: '6280000000000', paymentMethod: 'bca', items: [] };
+  const response = await request('reservations', { method: 'POST', body, headers: { 'Idempotency-Key': key } });
+  assert.equal(response.status, 201);
+  assert.equal(created.length, 1);
+  assert.equal(created[0].payload.fulfillment, 'reservation');
+  assert.equal(created[0].key, key);
+
+  const conflicting = await request('reservations', {
+    method: 'POST', body: { ...body, fulfillment: 'takeaway' }, headers: { 'Idempotency-Key': key },
+  });
+  assert.equal(conflicting.status, 400);
+  assert.equal(created.length, 1);
+});
 
 test('staging admin endpoints require staff membership and verified MFA', async () => {
   const { request, removeStaff } = fixture();

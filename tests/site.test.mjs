@@ -71,6 +71,7 @@ test('keeps the local cart and payment demo out of the production static build',
   assert.match(cartDrawer, /data-order-status-link/);
   assert.match(cartDrawer, /data-copy-order-status/);
   assert.match(cartScript, /\/api\/orders/);
+  assert.match(cartScript, /\/api\/reservations/);
   assert.match(cartScript, /result\.receiptToken/);
   assert.match(orderStatusPage, /data-payment-proof-form/);
   assert.match(orderStatusScript, /BCA transfer: 6250649621/);
