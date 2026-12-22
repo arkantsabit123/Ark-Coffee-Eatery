@@ -1,0 +1,240 @@
+<div id="ark-work-status">
+  <style>
+    #ark-work-status {
+      color: var(--foreground);
+      font-family: inherit;
+      padding: 0.25rem;
+    }
+    #ark-work-status .summary {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      padding-right: 5.75rem;
+    }
+    #ark-work-status .summary-copy { display: grid; gap: 0.3rem; }
+    #ark-work-status .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: var(--green);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    #ark-work-status .status-dot {
+      width: 0.65rem;
+      height: 0.65rem;
+      border-radius: 999px;
+      background: var(--green);
+    }
+    #ark-work-status .timeline {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0;
+      margin: 0.5rem 0 1rem;
+    }
+    #ark-work-status .step {
+      position: relative;
+      min-width: 0;
+      padding-top: 2rem;
+    }
+    #ark-work-status .step::before {
+      content: "";
+      position: absolute;
+      top: 0.65rem;
+      left: 0;
+      right: 0;
+      height: 0.25rem;
+      background: color-mix(in srgb, var(--viz-series-1) 45%, var(--muted));
+    }
+    #ark-work-status .step:first-child::before { left: 50%; }
+    #ark-work-status .step:last-child::before { right: 50%; }
+    #ark-work-status .marker {
+      position: absolute;
+      top: 0.2rem;
+      left: calc(50% - 0.55rem);
+      width: 1.1rem;
+      height: 1.1rem;
+      border-radius: 999px;
+      background: var(--viz-series-1);
+      box-shadow: 0 0 0 0.3rem color-mix(in srgb, var(--viz-series-1) 18%, transparent);
+    }
+    #ark-work-status .step:last-child .marker {
+      background: var(--green);
+      box-shadow: 0 0 0 0.3rem color-mix(in srgb, var(--green) 18%, transparent);
+    }
+    #ark-work-status .step-button {
+      display: block;
+      width: 100%;
+      min-height: 5.5rem;
+      padding: 0.55rem;
+      border: 0;
+      border-radius: 0.5rem;
+      background: transparent;
+      color: var(--foreground);
+      text-align: center;
+      font: inherit;
+    }
+    #ark-work-status .step-button[aria-pressed="true"] {
+      background: color-mix(in srgb, var(--viz-series-1) 13%, var(--card));
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--viz-series-1) 55%, var(--border));
+    }
+    #ark-work-status .step:last-child .step-button[aria-pressed="true"] {
+      background: color-mix(in srgb, var(--green) 13%, var(--card));
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--green) 55%, var(--border));
+    }
+    #ark-work-status .hash {
+      display: block;
+      margin-bottom: 0.25rem;
+      color: var(--muted-foreground);
+      font-size: 0.75rem;
+      font-variant-numeric: tabular-nums;
+    }
+    #ark-work-status .label {
+      display: block;
+      line-height: 1.3;
+      font-weight: 500;
+    }
+    #ark-work-status .detail {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 1rem;
+      align-items: center;
+      padding: 0.9rem 1rem;
+      background: var(--card);
+      color: var(--card-foreground);
+      border: 1px solid var(--border);
+      border-radius: 0.7rem;
+    }
+    #ark-work-status .detail-copy { display: grid; gap: 0.25rem; }
+    #ark-work-status .detail-title { font-weight: 500; }
+    #ark-work-status .detail-meta { color: var(--muted-foreground); }
+    #ark-work-status .release {
+      color: var(--orange);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    @media (max-width: 620px) {
+      #ark-work-status .summary { display: grid; padding-right: 0; }
+      #ark-work-status .timeline { grid-template-columns: 1fr; gap: 0.25rem; }
+      #ark-work-status .step { padding: 0 0 0 2rem; }
+      #ark-work-status .step::before {
+        top: 0;
+        bottom: 0;
+        left: 0.48rem !important;
+        right: auto !important;
+        width: 0.25rem;
+        height: auto;
+      }
+      #ark-work-status .step:first-child::before { top: 50%; }
+      #ark-work-status .step:last-child::before { bottom: 50%; }
+      #ark-work-status .marker { top: calc(50% - 0.55rem); left: 0.05rem; }
+      #ark-work-status .step-button { min-height: 3.5rem; text-align: left; }
+      #ark-work-status .detail { grid-template-columns: 1fr; }
+    }
+  </style>
+
+  <div class="summary">
+    <div class="summary-copy">
+      <h2>Pekerjaan terakhir Ark Coffee &amp; Eatery</h2>
+      <p class="text-small text-muted">Urutan lima commit terbaru, 29 November 2026</p>
+    </div>
+    <div class="status"><span class="status-dot" aria-hidden="true"></span>Working tree bersih</div>
+  </div>
+
+  <div class="timeline" role="group" aria-label="Riwayat lima perubahan terbaru">
+    <div class="step">
+      <span class="marker" aria-hidden="true"></span>
+      <button class="step-button cursor-interaction" type="button" data-step="0" aria-pressed="false">
+        <span class="hash">2454712</span>
+        <span class="label">Perbaiki host Netlify preview</span>
+      </button>
+    </div>
+    <div class="step">
+      <span class="marker" aria-hidden="true"></span>
+      <button class="step-button cursor-interaction" type="button" data-step="1" aria-pressed="false">
+        <span class="hash">d5bb6af</span>
+        <span class="label">Catat kegagalan staging dengan aman</span>
+      </button>
+    </div>
+    <div class="step">
+      <span class="marker" aria-hidden="true"></span>
+      <button class="step-button cursor-interaction" type="button" data-step="2" aria-pressed="false">
+        <span class="hash">fd680d3</span>
+        <span class="label">Pulihkan runtime staging privat</span>
+      </button>
+    </div>
+    <div class="step">
+      <span class="marker" aria-hidden="true"></span>
+      <button class="step-button cursor-interaction" type="button" data-step="3" aria-pressed="false">
+        <span class="hash">c389396</span>
+        <span class="label">Ganti authenticator yang terekspos</span>
+      </button>
+    </div>
+    <div class="step">
+      <span class="marker" aria-hidden="true"></span>
+      <button class="step-button cursor-interaction" type="button" data-step="4" aria-pressed="true">
+        <span class="hash">1a5fab9</span>
+        <span class="label">Verifikasi order E2E di staging</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="detail" aria-live="polite">
+    <div class="detail-copy">
+      <span class="detail-title" id="ark-detail-title">Order sintetis berhasil sampai selesai</span>
+      <span class="detail-meta text-small" id="ark-detail-meta">Dine-in BCA: proof privat → verified → accepted → preparing → ready → completed. Tidak memakai data pelanggan atau pembayaran nyata.</span>
+    </div>
+    <span class="release" id="ark-release">Produksi belum dirilis</span>
+  </div>
+
+  <script>
+    (() => {
+      const root = document.getElementById("ark-work-status");
+      const title = root.querySelector("#ark-detail-title");
+      const meta = root.querySelector("#ark-detail-meta");
+      const release = root.querySelector("#ark-release");
+      const steps = [
+        {
+          title: "Hostname guard menerima URL draft Netlify yang benar",
+          meta: "Format immutable draft URL diizinkan, sementara hostname Production dan host non-target tetap ditolak.",
+          release: "Perbaikan staging"
+        },
+        {
+          title: "Diagnostik staging dibuat aman",
+          meta: "Kegagalan runtime dapat dicatat tanpa membocorkan credential atau secret ke log.",
+          release: "Perbaikan staging"
+        },
+        {
+          title: "Runtime private staging kembali terhubung",
+          meta: "Admin mencapai runtime berbasis Supabase; akses anonim ke root, admin, dan SSR tetap ditolak dengan 401.",
+          release: "Staging privat aktif"
+        },
+        {
+          title: "Authenticator TOTP lama berhasil diganti",
+          meta: "Faktor pengganti terverifikasi dan owner berhasil mencapai dashboard yang dilindungi.",
+          release: "Kontrol keamanan pulih"
+        },
+        {
+          title: "Order sintetis berhasil sampai selesai",
+          meta: "Dine-in BCA: proof privat → verified → accepted → preparing → ready → completed. Tidak memakai data pelanggan atau pembayaran nyata.",
+          release: "Produksi belum dirilis"
+        }
+      ];
+
+      root.querySelectorAll(".step-button").forEach((button) => {
+        button.addEventListener("click", () => {
+          const selected = Number(button.dataset.step);
+          const detail = steps[selected];
+          root.querySelectorAll(".step-button").forEach((item) => {
+            item.setAttribute("aria-pressed", String(item === button));
+          });
+          title.textContent = detail.title;
+          meta.textContent = detail.meta;
+          release.textContent = detail.release;
+        });
+      });
+    })();
+  </script>
+</div>

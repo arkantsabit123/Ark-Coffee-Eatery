@@ -1,0 +1,754 @@
+{
+  ".claude/settings.json": {
+    "mtime": 1797912135.9540236,
+    "seen": 1797919917.3283532,
+    "ast_hash": "006012ec5a3dce23a1175d927b6408ad",
+    "semantic_hash": "006012ec5a3dce23a1175d927b6408ad",
+    "ast_empty": true
+  },
+  ".codex/hooks.json": {
+    "mtime": 1797912137.5075784,
+    "seen": 1797919917.32836,
+    "ast_hash": "5ebef3dd159986e465ab65e4014107ec",
+    "semantic_hash": "5ebef3dd159986e465ab65e4014107ec",
+    "ast_empty": true
+  },
+  ".github/workflows/deploy.yml": {
+    "mtime": 1794997555.0230331,
+    "seen": 1797919917.3283625,
+    "ast_hash": "5d45c92777f9d68be34ff685cef16208",
+    "semantic_hash": "5d45c92777f9d68be34ff685cef16208"
+  },
+  "astro.config.mjs": {
+    "mtime": 1797921255.9208837,
+    "seen": 1797921945.9927835,
+    "ast_hash": "61665ec0c818d8870ece72b57fc349aa",
+    "semantic_hash": ""
+  },
+  "astro.staging-netlify.config.mjs": {
+    "mtime": 1795873683.1848795,
+    "seen": 1797919917.3287206,
+    "ast_hash": "9388c5fa8a2d5877ba85a8e245da7790",
+    "semantic_hash": "9388c5fa8a2d5877ba85a8e245da7790"
+  },
+  "astro.staging.config.mjs": {
+    "mtime": 1795873636.8410196,
+    "seen": 1797919917.3288648,
+    "ast_hash": "23d9d2765bf7f08f38711655317b3298",
+    "semantic_hash": "23d9d2765bf7f08f38711655317b3298"
+  },
+  "package.json": {
+    "mtime": 1797921719.3843753,
+    "seen": 1797921945.99307,
+    "ast_hash": "2eee767a25115bf0ed2c3849bdcbde22",
+    "semantic_hash": ""
+  },
+  "scripts/basic-package.py": {
+    "mtime": 1795016820.7492306,
+    "seen": 1797919917.3291848,
+    "ast_hash": "50671d8a28499e46b61c468a7e1afe55",
+    "semantic_hash": "50671d8a28499e46b61c468a7e1afe55"
+  },
+  "scripts/full-production-package.py": {
+    "mtime": 1795015245.8639228,
+    "seen": 1797919917.3293247,
+    "ast_hash": "88b602647c951e6a52d9fe626e67853c",
+    "semantic_hash": "88b602647c951e6a52d9fe626e67853c"
+  },
+  "scripts/generate-concept-images.mjs": {
+    "mtime": 1794984159.0713823,
+    "seen": 1797919917.3294814,
+    "ast_hash": "d103c3bf7714678eb5c09883c7c8ee95",
+    "semantic_hash": "d103c3bf7714678eb5c09883c7c8ee95"
+  },
+  "scripts/local-order-api.mjs": {
+    "mtime": 1795866366.9761162,
+    "seen": 1797919917.3296173,
+    "ast_hash": "923da4d80d1f74c298dc7f454b924dd1",
+    "semantic_hash": "923da4d80d1f74c298dc7f454b924dd1"
+  },
+  "scripts/local-order-store.mjs": {
+    "mtime": 1795870082.8719294,
+    "seen": 1797919917.329758,
+    "ast_hash": "a844c837650e126e06379a0d33070763",
+    "semantic_hash": "a844c837650e126e06379a0d33070763"
+  },
+  "scripts/local-reservation-api.mjs": {
+    "mtime": 1795008467.3226142,
+    "seen": 1797919917.3299487,
+    "ast_hash": "af6f3ed91adf5595a0ebe716dc9897e2",
+    "semantic_hash": "af6f3ed91adf5595a0ebe716dc9897e2"
+  },
+  "scripts/package_tracker.py": {
+    "mtime": 1795015245.6491697,
+    "seen": 1797919917.330171,
+    "ast_hash": "a7014b1d877e4097a976bf78afe550da",
+    "semantic_hash": "a7014b1d877e4097a976bf78afe550da"
+  },
+  "scripts/staging-astro-config.mjs": {
+    "mtime": 1797921255.67371,
+    "seen": 1797921945.9942057,
+    "ast_hash": "ea3012f896d4a58e9e9b19b3b0faa633",
+    "semantic_hash": ""
+  },
+  "scripts/standart-package.py": {
+    "mtime": 1795015245.805168,
+    "seen": 1797919917.3305109,
+    "ast_hash": "03116fca121937fdd041511835400afe",
+    "semantic_hash": "03116fca121937fdd041511835400afe"
+  },
+  "scripts/test_local_reservation.py": {
+    "mtime": 1795012728.8423986,
+    "seen": 1797919917.3306727,
+    "ast_hash": "3f1a0d14ad451df223ab89cdc1d7caed",
+    "semantic_hash": "3f1a0d14ad451df223ab89cdc1d7caed"
+  },
+  "src/components/BackToTop.astro": {
+    "mtime": 1794853510.2151282,
+    "seen": 1797919917.330834,
+    "ast_hash": "dc782ad60572e84b9fbc80129e7c542b",
+    "semantic_hash": "dc782ad60572e84b9fbc80129e7c542b"
+  },
+  "src/components/CartDrawer.astro": {
+    "mtime": 1797921312.0498202,
+    "seen": 1797921945.994714,
+    "ast_hash": "991c88d0848b4ed7749948a449a38eba",
+    "semantic_hash": ""
+  },
+  "src/components/FaqSection.astro": {
+    "mtime": 1795938747.9582283,
+    "seen": 1797919917.3311698,
+    "ast_hash": "2cf6f258db9a5510c402e7069a8da1ac",
+    "semantic_hash": "2cf6f258db9a5510c402e7069a8da1ac"
+  },
+  "src/components/FeaturesSection.astro": {
+    "mtime": 1795938748.41838,
+    "seen": 1797919917.331315,
+    "ast_hash": "6532589c93e8e7071a0ef5833cb848f3",
+    "semantic_hash": "6532589c93e8e7071a0ef5833cb848f3"
+  },
+  "src/components/GallerySection.astro": {
+    "mtime": 1794995753.6859362,
+    "seen": 1797919917.331449,
+    "ast_hash": "b2228af5fac4960940cdee801dea31a5",
+    "semantic_hash": "b2228af5fac4960940cdee801dea31a5"
+  },
+  "src/components/HeroSection.astro": {
+    "mtime": 1795016028.3290038,
+    "seen": 1797919917.3315835,
+    "ast_hash": "aa3e278fc1b0eea18e90c1b79c6c89c8",
+    "semantic_hash": "aa3e278fc1b0eea18e90c1b79c6c89c8"
+  },
+  "src/components/LocalReservationPrototype.astro": {
+    "mtime": 1795938748.8564005,
+    "seen": 1797919917.3317301,
+    "ast_hash": "0f1429012d40e8de63e9d39da6cbacde",
+    "semantic_hash": "0f1429012d40e8de63e9d39da6cbacde"
+  },
+  "src/components/LocationSection.astro": {
+    "mtime": 1794992904.2842894,
+    "seen": 1797919917.331865,
+    "ast_hash": "2929bece58cb43b3e0323aa522486417",
+    "semantic_hash": "2929bece58cb43b3e0323aa522486417"
+  },
+  "src/components/MenuSection.astro": {
+    "mtime": 1795870326.8547258,
+    "seen": 1797919917.331999,
+    "ast_hash": "0a35bf87c694579d5abed1e7937bfe78",
+    "semantic_hash": "0a35bf87c694579d5abed1e7937bfe78"
+  },
+  "src/components/ProofSection.astro": {
+    "mtime": 1794994048.5203733,
+    "seen": 1797919917.33213,
+    "ast_hash": "640e6ee82214ccbc816b1fac47dbb7a9",
+    "semantic_hash": "640e6ee82214ccbc816b1fac47dbb7a9"
+  },
+  "src/components/ReservationSection.astro": {
+    "mtime": 1795870327.6793272,
+    "seen": 1797919917.3322785,
+    "ast_hash": "c6c92cfc2fbec5a175b7d56992f0c925",
+    "semantic_hash": "c6c92cfc2fbec5a175b7d56992f0c925"
+  },
+  "src/components/SectionHeading.astro": {
+    "mtime": 1794992881.0528417,
+    "seen": 1797919917.3324122,
+    "ast_hash": "1fa233e0215d57cc40b5f92a8ef67091",
+    "semantic_hash": "1fa233e0215d57cc40b5f92a8ef67091"
+  },
+  "src/components/SiteFooter.astro": {
+    "mtime": 1795007333.132346,
+    "seen": 1797919917.3325453,
+    "ast_hash": "231a4e2968f72ecd4532b44192b03f7c",
+    "semantic_hash": "231a4e2968f72ecd4532b44192b03f7c"
+  },
+  "src/components/SiteHeader.astro": {
+    "mtime": 1795870327.2660353,
+    "seen": 1797919917.332676,
+    "ast_hash": "08896e44753f55cb59d1f0eeb961703f",
+    "semantic_hash": "08896e44753f55cb59d1f0eeb961703f"
+  },
+  "src/components/StepsSection.astro": {
+    "mtime": 1794992904.3860493,
+    "seen": 1797919917.3328245,
+    "ast_hash": "75118072c6818262a487ae213b488f44",
+    "semantic_hash": "75118072c6818262a487ae213b488f44"
+  },
+  "src/components/StickyWhatsApp.astro": {
+    "mtime": 1795016028.3713646,
+    "seen": 1797919917.3330076,
+    "ast_hash": "ceee07cbcc8c3f0946466c7f0f9682f0",
+    "semantic_hash": "ceee07cbcc8c3f0946466c7f0f9682f0"
+  },
+  "src/data/gallery.ts": {
+    "mtime": 1794995753.6480832,
+    "seen": 1797919917.3331769,
+    "ast_hash": "f7ee94585db5fb1abd60ddb704054e94",
+    "semantic_hash": "f7ee94585db5fb1abd60ddb704054e94"
+  },
+  "src/data/menu.ts": {
+    "mtime": 1795007061.5954258,
+    "seen": 1797919917.333334,
+    "ast_hash": "0b9154c0d324b85e209591cb0f1589de",
+    "semantic_hash": "0b9154c0d324b85e209591cb0f1589de"
+  },
+  "src/data/reservation.ts": {
+    "mtime": 1795007061.5460103,
+    "seen": 1797919917.3334672,
+    "ast_hash": "f177e47b55cee232ef0f9eaa5eded6f6",
+    "semantic_hash": "f177e47b55cee232ef0f9eaa5eded6f6"
+  },
+  "src/data/site.ts": {
+    "mtime": 1795938747.07708,
+    "seen": 1797919917.3335993,
+    "ast_hash": "29c4c434696c388972d55aff54aa58be",
+    "semantic_hash": "29c4c434696c388972d55aff54aa58be"
+  },
+  "src/env.d.ts": {
+    "mtime": 1797921256.1599326,
+    "seen": 1797921945.9983788,
+    "ast_hash": "354fd1cee0525a8e293649bbce362d76",
+    "semantic_hash": ""
+  },
+  "src/layouts/BaseLayout.astro": {
+    "mtime": 1795938747.517076,
+    "seen": 1797919917.3341746,
+    "ast_hash": "b9ef58127b1884fb313887ab55d20bfa",
+    "semantic_hash": "b9ef58127b1884fb313887ab55d20bfa"
+  },
+  "src/middleware.ts": {
+    "mtime": 1797921266.9862554,
+    "seen": 1797921945.9985356,
+    "ast_hash": "025724fe51ec80e4bb014dd632495313",
+    "semantic_hash": ""
+  },
+  "src/pages/404.astro": {
+    "mtime": 1794995939.2991383,
+    "seen": 1797919917.3345475,
+    "ast_hash": "bdb3f877e2cf1f02b932b541cbd63ef8",
+    "semantic_hash": "bdb3f877e2cf1f02b932b541cbd63ef8"
+  },
+  "src/pages/admin.astro": {
+    "mtime": 1797921312.3317719,
+    "seen": 1797921945.9986863,
+    "ast_hash": "7fd78205bdc13dcf5967a10988f4b1cb",
+    "semantic_hash": ""
+  },
+  "src/pages/index.astro": {
+    "mtime": 1795870326.4443717,
+    "seen": 1797919917.3348339,
+    "ast_hash": "605a94571f67010e5c2f556d5427187f",
+    "semantic_hash": "605a94571f67010e5c2f556d5427187f"
+  },
+  "src/pages/order-status.astro": {
+    "mtime": 1797921312.580482,
+    "seen": 1797921945.998827,
+    "ast_hash": "c48a40145c9652c96e5fc89115fc70b1",
+    "semantic_hash": ""
+  },
+  "src/pages/privacy.astro": {
+    "mtime": 1797921895.6519663,
+    "seen": 1797921945.9988294,
+    "ast_hash": "9b94e5e216bf73fca0d8c1370887de9c",
+    "semantic_hash": ""
+  },
+  "src/scripts/admin-orders.ts": {
+    "mtime": 1797921830.6098175,
+    "seen": 1797921945.9988315,
+    "ast_hash": "ca22c19794ba4d110c7d2c0503991d40",
+    "semantic_hash": ""
+  },
+  "src/scripts/back-to-top.ts": {
+    "mtime": 1794853510.327262,
+    "seen": 1797919917.335496,
+    "ast_hash": "4e08078dfd404ec946ae6d910b51938c",
+    "semantic_hash": "4e08078dfd404ec946ae6d910b51938c"
+  },
+  "src/scripts/cart.ts": {
+    "mtime": 1797930488.0946996,
+    "seen": 1797930870.2453535,
+    "ast_hash": "b9a5f80af30d6a1835f975b954d06c64",
+    "semantic_hash": ""
+  },
+  "src/scripts/navigation.ts": {
+    "mtime": 1794853651.743312,
+    "seen": 1797919917.3358023,
+    "ast_hash": "ac417e511df6a217346561e02992dd61",
+    "semantic_hash": "ac417e511df6a217346561e02992dd61"
+  },
+  "src/scripts/order-status.ts": {
+    "mtime": 1797921333.3553083,
+    "seen": 1797921945.9991152,
+    "ast_hash": "84e202b3c035b1937b59e387b22f8b1b",
+    "semantic_hash": ""
+  },
+  "src/server/order-rules.mjs": {
+    "mtime": 1795870173.420985,
+    "seen": 1797919917.3360684,
+    "ast_hash": "25c8618f69b42429d98105205eb3d321",
+    "semantic_hash": "25c8618f69b42429d98105205eb3d321"
+  },
+  "src/server/staging-api.mjs": {
+    "mtime": 1797930487.833444,
+    "seen": 1797930870.246352,
+    "ast_hash": "9c64059c804d5992f6d584686ba3e67d",
+    "semantic_hash": ""
+  },
+  "src/server/staging-auth.mjs": {
+    "mtime": 1797920990.831976,
+    "seen": 1797921945.99927,
+    "ast_hash": "eee12c09227c218e802a405e695001e9",
+    "semantic_hash": ""
+  },
+  "src/server/staging-netlify-target.mjs": {
+    "mtime": 1795955492.457013,
+    "seen": 1797919917.336464,
+    "ast_hash": "61bd1005a9f42900be3e00fa22818feb",
+    "semantic_hash": "61bd1005a9f42900be3e00fa22818feb"
+  },
+  "src/server/staging-orders.mjs": {
+    "mtime": 1797921830.0665176,
+    "seen": 1797921945.9994206,
+    "ast_hash": "6ec4f884f300bce6ae8bedc9ae8b01c8",
+    "semantic_hash": ""
+  },
+  "src/server/staging-route.ts": {
+    "mtime": 1795955078.1791692,
+    "seen": 1797919917.336752,
+    "ast_hash": "505b6a9250210689039e95f457b0fe57",
+    "semantic_hash": "505b6a9250210689039e95f457b0fe57"
+  },
+  "src/server/staging-runtime.mjs": {
+    "mtime": 1795873746.864634,
+    "seen": 1797919917.3369076,
+    "ast_hash": "f5b617178b913bf427aa02956b1306f8",
+    "semantic_hash": "f5b617178b913bf427aa02956b1306f8"
+  },
+  "tests/local-order-api.test.mjs": {
+    "mtime": 1795866505.3181438,
+    "seen": 1797919917.3370712,
+    "ast_hash": "52fd5583aff6420b7a25f0ad4e4c1a1d",
+    "semantic_hash": "52fd5583aff6420b7a25f0ad4e4c1a1d"
+  },
+  "tests/local-reservation-api.test.mjs": {
+    "mtime": 1795008168.9499373,
+    "seen": 1797919917.3372211,
+    "ast_hash": "4a0549626994506980eeebf485e6f095",
+    "semantic_hash": "4a0549626994506980eeebf485e6f095"
+  },
+  "tests/site.test.mjs": {
+    "mtime": 1797930859.7778795,
+    "seen": 1797930870.2477415,
+    "ast_hash": "b81423155245e75b6daa2b6ae0b24b1d",
+    "semantic_hash": ""
+  },
+  "tests/staging-api.test.mjs": {
+    "mtime": 1797930488.3677287,
+    "seen": 1797930870.247744,
+    "ast_hash": "c02e3d1321209a17fb32597a8ed09a1b",
+    "semantic_hash": ""
+  },
+  "tests/staging-netlify.test.mjs": {
+    "mtime": 1795955492.8744957,
+    "seen": 1797919917.337615,
+    "ast_hash": "4d3cb2d93bcade1f1ac8987359ddbb5f",
+    "semantic_hash": "4d3cb2d93bcade1f1ac8987359ddbb5f"
+  },
+  "tests/staging-postgres.test.mjs": {
+    "mtime": 1797921016.7880964,
+    "seen": 1797921946.0003185,
+    "ast_hash": "218bd979ee9b0eb5fa916c7cb1549c7f",
+    "semantic_hash": ""
+  },
+  "tsconfig.json": {
+    "mtime": 1794853509.1414008,
+    "seen": 1797919917.3379908,
+    "ast_hash": "c00462f26cfa157b3b5e5eff01a34df2",
+    "semantic_hash": "c00462f26cfa157b3b5e5eff01a34df2"
+  },
+  "astro.production-netlify.config.mjs": {
+    "mtime": 1797921255.1638756,
+    "seen": 1797921945.9927871,
+    "ast_hash": "58ef871f8bbe7f3437edaa7a3b050d0a",
+    "semantic_hash": ""
+  },
+  "scripts/production-astro-config.mjs": {
+    "mtime": 1797921254.903204,
+    "seen": 1797921945.9942021,
+    "ast_hash": "bea36824e8e140ecf976c5b493f47d06",
+    "semantic_hash": ""
+  },
+  "src/server/production-netlify-target.mjs": {
+    "mtime": 1797921230.0191238,
+    "seen": 1797921945.9992597,
+    "ast_hash": "7776124ff6d54c87645ad8444ab94a17",
+    "semantic_hash": ""
+  },
+  "src/server/production-route.ts": {
+    "mtime": 1797921230.5713255,
+    "seen": 1797921945.9992619,
+    "ast_hash": "4345e888703a2537b0d4c4b97d576d38",
+    "semantic_hash": ""
+  },
+  "src/server/production-runtime.mjs": {
+    "mtime": 1797921569.9778764,
+    "seen": 1797921945.9992638,
+    "ast_hash": "3a68318427b57fa8d79c4d9e23fbf6c3",
+    "semantic_hash": ""
+  },
+  "src/server/staff-roles.mjs": {
+    "mtime": 1797920969.9019146,
+    "seen": 1797921945.9992654,
+    "ast_hash": "478d302d2c775dabfb5b7b9381c47db2",
+    "semantic_hash": ""
+  },
+  "src/styles/global.css": {
+    "mtime": 1795505721.2024086,
+    "seen": 1797921945.9996984,
+    "ast_hash": "ddb3bbc00283a61424dd8df6ecca466a",
+    "semantic_hash": ""
+  },
+  "tests/production-netlify.test.mjs": {
+    "mtime": 1797921607.3059268,
+    "seen": 1797921945.999972,
+    "ast_hash": "5f00add7fc6e807ae7958335b7a6f13a",
+    "semantic_hash": ""
+  },
+  "tests/production-runtime.test.mjs": {
+    "mtime": 1797921376.3903866,
+    "seen": 1797921945.9999743,
+    "ast_hash": "0c194bbde252cb87486c4ddba98a924d",
+    "semantic_hash": ""
+  },
+  ".claude/CLAUDE.md": {
+    "mtime": 1797912135.9460242,
+    "seen": 1797921946.0004575,
+    "ast_hash": "9b31786b637be3c13978bec4c2330752",
+    "semantic_hash": ""
+  },
+  ".visualizations/ark-work-status.html": {
+    "mtime": 1797912132.2003803,
+    "seen": 1797921946.0004597,
+    "ast_hash": "47527c20c172d434b67260cbfafe3a3c",
+    "semantic_hash": ""
+  },
+  "AGENTS.md": {
+    "mtime": 1797912137.5058734,
+    "seen": 1797921946.0004613,
+    "ast_hash": "3e9e38bef4671583843f346f24edcf07",
+    "semantic_hash": ""
+  },
+  "CHANGELOG.md": {
+    "mtime": 1797930804.5860343,
+    "seen": 1797930870.2486024,
+    "ast_hash": "e0c184f790036011db1331eb9aaf3439",
+    "semantic_hash": ""
+  },
+  "CLAUDE.md": {
+    "mtime": 1797912135.953025,
+    "seen": 1797921946.000464,
+    "ast_hash": "67d88e9d0760c3ba54c75dfd9551c1c5",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1795866605.7978544,
+    "seen": 1797921946.0004654,
+    "ast_hash": "c1d2135faeec309fe84da327dea82df7",
+    "semantic_hash": ""
+  },
+  "docs/README.md": {
+    "mtime": 1797930860.0586245,
+    "seen": 1797930870.2488716,
+    "ast_hash": "b26ded2735fb27f2a2db0be83b969ef2",
+    "semantic_hash": ""
+  },
+  "docs/analytics-tracking-plan.md": {
+    "mtime": 1794999530.6010194,
+    "seen": 1797921946.0004685,
+    "ast_hash": "e34fb5366ca909874b66f3863194e018",
+    "semantic_hash": ""
+  },
+  "docs/architecture-decisions.md": {
+    "mtime": 1797921122.1942208,
+    "seen": 1797921946.0004697,
+    "ast_hash": "e6551305fb1c705ffe5576126ca3feee",
+    "semantic_hash": ""
+  },
+  "docs/blueprint.md": {
+    "mtime": 1797921122.6893108,
+    "seen": 1797921946.000471,
+    "ast_hash": "c8916dd00028508a3709ca579da71463",
+    "semantic_hash": ""
+  },
+  "docs/cheatsheet.md": {
+    "mtime": 1794999547.3377953,
+    "seen": 1797921946.0004723,
+    "ast_hash": "9b7347cf23800c94ca1c92f5b6ae05aa",
+    "semantic_hash": ""
+  },
+  "docs/content-guide.md": {
+    "mtime": 1795008258.5638885,
+    "seen": 1797921946.0004735,
+    "ast_hash": "702c0592533df0ee64e3fa3d7411ba08",
+    "semantic_hash": ""
+  },
+  "docs/customer-package.md": {
+    "mtime": 1795016816.8212254,
+    "seen": 1797921946.0004754,
+    "ast_hash": "d21bfc9c2ad757719632b8bd14c416c0",
+    "semantic_hash": ""
+  },
+  "docs/deployment-guide.md": {
+    "mtime": 1795956488.6931095,
+    "seen": 1797921946.0004795,
+    "ast_hash": "932af8e9aedadbe8bdd161220fa3d57e",
+    "semantic_hash": ""
+  },
+  "docs/design-system.md": {
+    "mtime": 1795016453.915759,
+    "seen": 1797921946.0004811,
+    "ast_hash": "d192ebeecbb72ac59c3acf91b06b1e0b",
+    "semantic_hash": ""
+  },
+  "docs/operations-runbook.md": {
+    "mtime": 1797930804.302521,
+    "seen": 1797930870.250033,
+    "ast_hash": "7cd8b4de14c9f3b905a323c5c8ca10b8",
+    "semantic_hash": ""
+  },
+  "docs/production-readiness-plan.md": {
+    "mtime": 1797930804.033912,
+    "seen": 1797930870.2500355,
+    "ast_hash": "37ede7dbd35c43fb5518b885c0cf6ac9",
+    "semantic_hash": ""
+  },
+  "docs/staff-roles.md": {
+    "mtime": 1797921122.9559784,
+    "seen": 1797921946.0004852,
+    "ast_hash": "fa1e47145404f33c201e10108752211e",
+    "semantic_hash": ""
+  },
+  "docs/test-plan.md": {
+    "mtime": 1797921795.552708,
+    "seen": 1797921946.0004866,
+    "ast_hash": "72889f5d56f702b6bd2d387542df2b61",
+    "semantic_hash": ""
+  },
+  "docs/verification-checklist.md": {
+    "mtime": 1797930803.7662513,
+    "seen": 1797930870.2503102,
+    "ast_hash": "834ffb7acd752c54318d41b300175ac9",
+    "semantic_hash": ""
+  },
+  "public/robots.txt": {
+    "mtime": 1794999409.0726507,
+    "seen": 1797921946.0004892,
+    "ast_hash": "0c1470017051ffb875d8ef10a1f529d8",
+    "semantic_hash": ""
+  },
+  "docs/screenshots/desktop-home.png": {
+    "mtime": 1794998605.8657765,
+    "seen": 1797921946.000491,
+    "ast_hash": "3c5609eff19549c9d9d4bfe735391483",
+    "semantic_hash": ""
+  },
+  "docs/screenshots/faq.png": {
+    "mtime": 1794999048.3199403,
+    "seen": 1797921946.0004923,
+    "ast_hash": "eeb87ac63a4fc7462da7e5371d28d8a6",
+    "semantic_hash": ""
+  },
+  "docs/screenshots/gallery.png": {
+    "mtime": 1794998881.3044395,
+    "seen": 1797921946.0004938,
+    "ast_hash": "85feb5845cf1bb40bf9daac86ea6a911",
+    "semantic_hash": ""
+  },
+  "docs/screenshots/location.png": {
+    "mtime": 1794999010.588003,
+    "seen": 1797921946.0004952,
+    "ast_hash": "b05308d4cb0e77894505f3a1bdb6c3e7",
+    "semantic_hash": ""
+  },
+  "docs/screenshots/menu.png": {
+    "mtime": 1794998805.2208111,
+    "seen": 1797921946.0004964,
+    "ast_hash": "ffbd0bf71cd22a1c3cfd7c1da4995367",
+    "semantic_hash": ""
+  },
+  "docs/screenshots/mobile-home.png": {
+    "mtime": 1794998722.6059694,
+    "seen": 1797921946.0004978,
+    "ast_hash": "626b26865232d9169044c16e38c9ac13",
+    "semantic_hash": ""
+  },
+  "docs/screenshots/reservation.png": {
+    "mtime": 1794999092.4309678,
+    "seen": 1797921946.0004992,
+    "ast_hash": "c2ee066a1d24e56429499dccbe12042c",
+    "semantic_hash": ""
+  },
+  "public/favicon.jpg": {
+    "mtime": 1794990930.1853423,
+    "seen": 1797921946.0005004,
+    "ast_hash": "77beb9cd9914ebd6613f244038b25c98",
+    "semantic_hash": ""
+  },
+  "public/images/gallery/gallery-coffee.jpg": {
+    "mtime": 1794989663.8005176,
+    "seen": 1797921946.000502,
+    "ast_hash": "4bc3e245200ac84c435743dc0ed353d4",
+    "semantic_hash": ""
+  },
+  "public/images/gallery/gallery-exterior.jpg": {
+    "mtime": 1794988675.1101482,
+    "seen": 1797921946.0005033,
+    "ast_hash": "ffe587cbe1d5cce8ddfe173eb6cb664a",
+    "semantic_hash": ""
+  },
+  "public/images/gallery/gallery-guests.jpg": {
+    "mtime": 1794989854.5723834,
+    "seen": 1797921946.0005045,
+    "ast_hash": "fb4a3717485c36ccd3becb8a30be2ad8",
+    "semantic_hash": ""
+  },
+  "public/images/gallery/gallery-interior.jpg": {
+    "mtime": 1794988906.0305412,
+    "seen": 1797921946.000506,
+    "ast_hash": "e1807ad20501b9940dbf90ce5f489666",
+    "semantic_hash": ""
+  },
+  "public/images/gallery/gallery-seating.jpg": {
+    "mtime": 1794989945.8893335,
+    "seen": 1797921946.000507,
+    "ast_hash": "c28ee951cd8162201e1425eb1898f177",
+    "semantic_hash": ""
+  },
+  "public/images/gallery/gallery-table.jpg": {
+    "mtime": 1794989729.6225991,
+    "seen": 1797921946.0005088,
+    "ast_hash": "a7fe277b1db45ee3d9f5ea557cc4556b",
+    "semantic_hash": ""
+  },
+  "public/images/hero/hero-cafe.jpg": {
+    "mtime": 1794987859.7513363,
+    "seen": 1797921946.00051,
+    "ast_hash": "2d4a97542436d494b9a4b74e11dfdc3a",
+    "semantic_hash": ""
+  },
+  "public/images/menu/coffee/americano.jpg": {
+    "mtime": 1794986777.6534295,
+    "seen": 1797921946.0005112,
+    "ast_hash": "72a8f2693c613c6097f53016c3084094",
+    "semantic_hash": ""
+  },
+  "public/images/menu/coffee/espresso.jpg": {
+    "mtime": 1794986654.242986,
+    "seen": 1797921946.0005126,
+    "ast_hash": "cb85b26f546418493aa4ba0778d4d68d",
+    "semantic_hash": ""
+  },
+  "public/images/menu/coffee/kopi-susu-gula-aren.jpg": {
+    "mtime": 1794986908.7735453,
+    "seen": 1797921946.000514,
+    "ast_hash": "d7aad5f9a6db4456f6e73394d414b0e1",
+    "semantic_hash": ""
+  },
+  "public/images/menu/coffee/latte.jpg": {
+    "mtime": 1794986861.8917472,
+    "seen": 1797921946.0005157,
+    "ast_hash": "47d6986d7fbbb02c69e6b68a19f7e8a3",
+    "semantic_hash": ""
+  },
+  "public/images/menu/main-course/ark-fried-rice.jpg": {
+    "mtime": 1794987293.0693119,
+    "seen": 1797921946.0005167,
+    "ast_hash": "cdd93f23c2165403e2e6508de2921cf8",
+    "semantic_hash": ""
+  },
+  "public/images/menu/main-course/beef-burger.jpg": {
+    "mtime": 1794987372.094762,
+    "seen": 1797921946.0005178,
+    "ast_hash": "3fa68e44a17c2a4905beb0a71ab625ca",
+    "semantic_hash": ""
+  },
+  "public/images/menu/main-course/chicken-sandwich.jpg": {
+    "mtime": 1794987340.8256562,
+    "seen": 1797921946.0005195,
+    "ast_hash": "afb16092a1055fc753e00f1da3d962fa",
+    "semantic_hash": ""
+  },
+  "public/images/menu/main-course/pasta-aglio-olio.jpg": {
+    "mtime": 1794987406.9234977,
+    "seen": 1797921946.0005207,
+    "ast_hash": "ab0f8d63524bf268fa2267325b2dd492",
+    "semantic_hash": ""
+  },
+  "public/images/menu/non-coffee/chocolate.jpg": {
+    "mtime": 1794987084.4869113,
+    "seen": 1797921946.0005221,
+    "ast_hash": "02233db140c9e33cc0d073682d8c3257",
+    "semantic_hash": ""
+  },
+  "public/images/menu/non-coffee/lemon-tea.jpg": {
+    "mtime": 1794987165.5790179,
+    "seen": 1797921946.0005238,
+    "ast_hash": "d986b35f7d02eacf2219f9b045519467",
+    "semantic_hash": ""
+  },
+  "public/images/menu/non-coffee/matcha-latte.jpg": {
+    "mtime": 1794986987.4427667,
+    "seen": 1797921946.0005248,
+    "ast_hash": "a917c1af649bf67540898323c2b1f18e",
+    "semantic_hash": ""
+  },
+  "public/images/menu/pastry/banana-bread.jpg": {
+    "mtime": 1794987492.0622087,
+    "seen": 1797921946.0005267,
+    "ast_hash": "37a49dd9caa6ed175f774632394d2321",
+    "semantic_hash": ""
+  },
+  "public/images/menu/pastry/cinnamon-roll.jpg": {
+    "mtime": 1794987460.4895387,
+    "seen": 1797921946.0005279,
+    "ast_hash": "49679f22bdc8d31734c48a6c41e15961",
+    "semantic_hash": ""
+  },
+  "public/images/menu/pastry/croissant.jpg": {
+    "mtime": 1794987445.6181862,
+    "seen": 1797921946.000529,
+    "ast_hash": "8f5dccf3b695f0428586c0118d4a2e9b",
+    "semantic_hash": ""
+  },
+  "public/og-image.png": {
+    "mtime": 1794999497.4751163,
+    "seen": 1797921946.0005305,
+    "ast_hash": "9330a5cf6a998d9b418f2ff983bcec89",
+    "semantic_hash": ""
+  },
+  "package-lock.json": {
+    "mtime": 1797921747.119874,
+    "seen": 1797921946.0005317,
+    "ast_hash": "fec9476850b00042344573977c4c60de",
+    "semantic_hash": ""
+  }
+}
